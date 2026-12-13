@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="IRIS" version="26">
+  <Document name="freshopt.ZPM">
+    <Module>
+      <Name>freshopt</Name>
+      <Version>0.4.0</Version>
+      <Description>FreshOpt: risk-aware perishable supply chain optimizer for InterSystems Supply Chain Orchestrator (supplier OTD KPI, next-expiring-lot API, humidity issues, warehouse dashboard, HiGHS MILP via Embedded Python). Install into the SCO namespace (SC).</Description>
+      <Keywords>supply chain,SCO,optimization,MILP,HiGHS,embedded python,perishable</Keywords>
+      <Packaging>module</Packaging>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="FreshOpt.PKG"/>
+      <!-- Web apps, default config, TLS config, dashboard page, freshopt Python package + highspy (pip, no-deps) -->
+      <Invoke Class="FreshOpt.Setup" Method="IPMInstall" Phase="Activate" When="After" CheckStatus="true">
+        <Arg>${root}</Arg>
+        <Arg>${namespace}</Arg>
+      </Invoke>
+      <AfterInstallMessage>FreshOpt installed. API: /api/freshopt/v1/health, dashboard: /freshopt/. Load the CrunchCo data, build cubes and KPIs with setup.sh (see README).</AfterInstallMessage>
+    </Module>
+  </Document>
+</Export>

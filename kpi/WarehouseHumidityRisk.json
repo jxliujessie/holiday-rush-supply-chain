@@ -1,0 +1,26 @@
+{
+  "name": "WarehouseHumidityRisk",
+  "label": "High-humidity hours ahead (48 h)",
+  "description": "Forecast hours in the next 48 h with outdoor relative humidity at or above the FreshOpt 'high' threshold (default 80 %) at the warehouse location, from the FreshOpt weather feed (mock or Open-Meteo). Lower is better.",
+  "type": "DeepSee",
+  "baseObject": "Location",
+  "status": "Active",
+  "watchingThreshold": 1,
+  "warningThreshold": 6,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "FreshOptWeather",
+    "kpiMeasure": "Readings",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[kind].[H1].[kind].&[forecast]",
+      "{[horizon].[H1].[horizon].&[next24h],[horizon].[H1].[horizon].&[next24to48h]}",
+      "{[humidityBand].[H1].[band].&[high],[humidityBand].[H1].[band].&[critical]}"
+    ],
+    "kpiDimensions": [
+      {"name": "location", "label": "Location", "cubeDimension": "[location].[H1].[locationId]"},
+      {"name": "horizon", "label": "Horizon", "cubeDimension": "[horizon].[H1].[horizon]"},
+      {"name": "band", "label": "Humidity band", "cubeDimension": "[humidityBand].[H1].[band]"}
+    ]
+  }
+}

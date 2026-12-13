@@ -1,0 +1,52 @@
+check,table,column,parent,rows_checked,violations,detail
+PK,BOM,bomid,,39,0,"duplicates=0, empty=0"
+PK,carriers,ID,,3,0,"duplicates=0, empty=0"
+PK,customers,ID,,10,0,"duplicates=0, empty=0"
+PK,demandPlan,ID,,38,0,"duplicates=0, empty=0"
+PK,inventoryThresholds,id,,24,0,"duplicates=0, empty=0"
+PK,locations,ID,,17,0,"duplicates=0, empty=0"
+PK,productInventory,id,,120,0,"duplicates=0, empty=0"
+PK,products,ID,,24,0,"duplicates=0, empty=0"
+PK,purchaseOrderLines,ID,,2974,0,"duplicates=0, empty=0"
+PK,purchaseOrders,ID,,1510,0,"duplicates=0, empty=0"
+PK,salesOrderLines,ID,,7161,0,"duplicates=0, empty=0"
+PK,salesOrders,ID,,3620,0,"duplicates=0, empty=0"
+PK,salesShipmentLines,ID,,6625,0,"duplicates=0, empty=0"
+PK,salesShipments,ID,,4204,0,"duplicates=0, empty=0"
+PK,suppliers,ID,,6,0,"duplicates=0, empty=0"
+PK,supplyShipmentLines,ID,,2786,0,"duplicates=0, empty=0"
+PK,supplyShipments,ID,,1777,0,"duplicates=0, empty=0"
+FK,BOM,ProductId,products.ID,39,0,empty=0; sample orphans=[]
+FK,BOM,ItemId,products.ID,39,0,empty=0; sample orphans=[]
+FK,customers,PrimaryLocation,locations.ID,10,0,empty=0; sample orphans=[]
+FK,suppliers,PrimaryLocation,locations.ID,6,0,empty=0; sample orphans=[]
+FK,demandPlan,Product,products.ID,38,0,empty=0; sample orphans=[]
+FK,demandPlan,Location,locations.ID,38,0,empty=0; sample orphans=[]
+FK,inventoryThresholds,LocationId,locations.ID,24,0,empty=0; sample orphans=[]
+FK,inventoryThresholds,ProductId,products.ID,24,0,empty=0; sample orphans=[]
+FK,productInventory,LocationId,locations.ID,120,0,empty=0; sample orphans=[]
+FK,productInventory,ProductId,products.ID,120,0,empty=0; sample orphans=[]
+FK,purchaseOrders,SupplierId,suppliers.ID,1510,0,empty=0; sample orphans=[]
+FK,purchaseOrders,ShipTo,locations.ID,1510,0,empty=0; sample orphans=[]
+FK,purchaseOrderLines,OrderId,purchaseOrders.ID,2974,0,empty=0; sample orphans=[]
+FK,purchaseOrderLines,ProductId,products.ID,2974,0,empty=0; sample orphans=[]
+FK,supplyShipments,SupplierId,suppliers.ID,1777,0,empty=0; sample orphans=[]
+FK,supplyShipments,CarrierID,carriers.ID,1777,0,empty=0; sample orphans=[]
+FK,supplyShipments,OriginId,locations.ID,1777,0,empty=0; sample orphans=[]
+FK,supplyShipments,DestinationId,locations.ID,1777,0,empty=0; sample orphans=[]
+FK,supplyShipmentLines,ShipmentId,supplyShipments.ID,2786,0,empty=0; sample orphans=[]
+FK,supplyShipmentLines,OrderLineId,purchaseOrderLines.ID,2786,0,empty=0; sample orphans=[]
+FK,supplyShipmentLines,OrderId,purchaseOrders.ID,2786,0,empty=0; sample orphans=[]
+FK,supplyShipmentLines,ProductId,products.ID,2786,0,empty=0; sample orphans=[]
+FK,salesOrders,CustomerId,customers.ID,3620,0,empty=0; sample orphans=[]
+FK,salesOrders,ShipTo,locations.ID,3620,0,empty=0; sample orphans=[]
+FK,salesOrderLines,OrderId,salesOrders.ID,7161,0,empty=0; sample orphans=[]
+FK,salesOrderLines,ProductId,products.ID,7161,0,empty=0; sample orphans=[]
+FK,salesShipments,CustomerId,customers.ID,4204,0,empty=0; sample orphans=[]
+FK,salesShipments,CarrierID,carriers.ID,4204,0,empty=0; sample orphans=[]
+FK,salesShipments,OriginId,locations.ID,4204,0,empty=0; sample orphans=[]
+FK,salesShipments,DestinationId,locations.ID,4204,0,empty=0; sample orphans=[]
+FK,salesShipmentLines,ShipmentId,salesShipments.ID,6625,0,empty=0; sample orphans=[]
+FK,salesShipmentLines,OrderLineId,salesOrderLines.ID,6625,0,empty=0; sample orphans=[]
+FK,salesShipmentLines,OrderId,salesOrders.ID,6625,0,empty=0; sample orphans=[]
+FK,salesShipmentLines,ProductId,products.ID,6625,0,empty=0; sample orphans=[]

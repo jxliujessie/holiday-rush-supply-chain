@@ -1,0 +1,22 @@
+{
+  "name": "ExpiringInventoryShare",
+  "label": "% inventory expired or too close to expiry to ship",
+  "description": "Share of on-hand units (ProductInventory) that are expired or expire within 21 days of the FreshOpt as-of date (Task 2 ship-life rule). Lower is better.",
+  "type": "DeepSee",
+  "baseObject": "ProductInventory",
+  "status": "Active",
+  "watchingThreshold": 15,
+  "warningThreshold": 30,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "FreshOptExpiry",
+    "kpiMeasure": "Units",
+    "valueType": "percentage",
+    "kpiConditions": ["{[expiryStatus].[H1].[status].&[expired],[expiryStatus].[H1].[status].&[tooSoonToShip]}"],
+    "baseConditions": ["{[expiryStatus].[H1].[status].&[expired],[expiryStatus].[H1].[status].&[tooSoonToShip],[expiryStatus].[H1].[status].&[shippable]}"],
+    "kpiDimensions": [
+      {"name": "category", "label": "Category", "cubeDimension": "[product].[H1].[category]"},
+      {"name": "product", "label": "Product", "cubeDimension": "[product].[H1].[productId]"}
+    ]
+  }
+}

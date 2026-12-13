@@ -1,0 +1,21 @@
+{
+  "name": "LateSalesOrders",
+  "label": "Late sales orders (open past committed ship date)",
+  "description": "Sales orders with units still unshipped whose committed ship date is before the FreshOpt as-of date. Lower is better.",
+  "type": "DeepSee",
+  "baseObject": "SalesOrder",
+  "status": "Active",
+  "watchingThreshold": 10,
+  "warningThreshold": 50,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "FreshOptBacklog",
+    "kpiMeasure": "Orders",
+    "valueType": "raw",
+    "kpiConditions": ["[backlogStatus].[H1].[status].&[late]"],
+    "kpiDimensions": [
+      {"name": "customer", "label": "Customer", "cubeDimension": "[customer].[H1].[name]"},
+      {"name": "week", "label": "Committed ship week", "cubeDimension": "[committedShipDate].[H1].[week]"}
+    ]
+  }
+}

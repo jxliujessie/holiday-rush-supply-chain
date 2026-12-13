@@ -1,0 +1,19 @@
+.venv/
+vendor/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.env
+
+# row-level re-exports of the CrunchCo dataset (organizers: keep dataset CSVs out of the repo); regenerate with scripts/audit_dataset.py
+outputs/eda/sales_orders_enriched.csv
+outputs/eda/supply_shipments_enriched.csv
+outputs/eda/inventory_lots.csv
+# rewritten by every setup.sh run
+outputs/load/
+outputs/opt/plan_latest.json
+outputs/eda/po_line_reconciliation.csv
+outputs/eda/task2_reference_next_expiring_lot.csv
+outputs/opt/plan_freshopt.json
+# InterSystems' own API spec, dumped from the running instance (not ours to redistribute)
+outputs/eda/sco_scdata_openapi.json

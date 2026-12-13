@@ -1,0 +1,21 @@
+table,column,kind,non_null,after_cutoff,min,max,leak
+purchaseOrders,PlacedDate,event,1510,0,2026-11-20 00:00:00,2026-12-11 00:00:00,False
+salesOrders,PlacedDate,event,3620,0,2026-11-20 00:00:00,2026-12-11 00:00:00,False
+supplyShipments,ShipDate,event,1777,0,2026-11-20 09:00:00,2026-12-11 09:00:00,False
+supplyShipments,DeliveryDate,event,1667,0,2026-11-20 09:00:00,2026-12-11 09:00:00,False
+salesShipments,ShipDate,event,4204,0,2026-11-20 09:00:00,2026-12-11 09:00:00,False
+salesShipments,DeliveryDate,event,3934,0,2026-11-20 09:00:00,2026-12-09 09:00:00,False
+purchaseOrders,RequestShipDate,planned,1510,165,2026-11-21 00:00:00,2027-01-30 00:00:00,False
+purchaseOrders,RequestedDeliveryDate,planned,1510,243,2026-11-21 00:00:00,2027-01-31 00:00:00,False
+salesOrders,RequestShipDate,planned,3620,407,2026-11-21 00:00:00,2027-01-25 00:00:00,False
+salesOrders,RequestedDeliveryDate,planned,3620,567,2026-11-23 00:00:00,2027-01-30 00:00:00,False
+salesOrders,CommittedShipDate,planned,3620,432,2026-11-21 00:00:00,2027-01-25 00:00:00,False
+salesOrders,CommittedDeliveryDate,planned,3620,558,2026-11-22 00:00:00,2027-01-31 00:00:00,False
+supplyShipments,ETA,planned,1777,54,2026-11-21 09:00:00,2026-12-19 09:00:00,False
+supplyShipments,RequestedDeliveryDate,planned,1777,101,2026-11-21 09:00:00,2026-12-20 09:00:00,False
+supplyShipments,CommittedDeliveryDate,planned,1777,83,2026-11-22 09:00:00,2026-12-21 09:00:00,False
+salesShipments,ETA,planned,4204,113,2026-11-21 09:00:00,2026-12-16 09:00:00,False
+salesShipments,RequestedDeliveryDate,planned,4204,171,2026-11-23 09:00:00,2026-12-19 09:00:00,False
+salesShipments,CommittedDeliveryDate,planned,4204,161,2026-11-22 09:00:00,2026-12-21 09:00:00,False
+demandPlan,StartDate,planned,38,33,2026-12-07 09:00:00,2027-01-27 09:00:00,False
+productInventory,ExpirationDate,planned,120,112,2026-11-21 12:01:00,2028-12-05 11:13:00,False

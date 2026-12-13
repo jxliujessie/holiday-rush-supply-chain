@@ -1,0 +1,141 @@
+table,pos,column,inferred_type,rows,empty,empty_pct,distinct,min,max,unit,top_values
+BOM,1,bomid,string,39,0,0.0,39,BOM-0000,BOM-0038,,
+BOM,2,ProductId,string,39,0,0.0,8,PROD001,PROD008,,PROD007=7; PROD001=5; PROD003=5; PROD006=5; PROD008=5
+BOM,3,ItemId,string,39,0,0.0,16,PART001,PART016,,PART016=8; PART003=3; PART004=3; PART009=3; PART001=3
+BOM,4,Parent Item Id,empty,39,39,100.0,1,,,,=39
+BOM,5,Quantity,integer,39,0,0.0,4,1,4,units (see UoM column; 'Each' everywhere),1=29; 2=6; 3=3; 4=1
+BOM,6,Unit of Measure,string,39,0,0.0,1,EACH,EACH,,EACH=39
+BOM,7,Is Alternate,string,39,0,0.0,1,NO,NO,,NO=39
+BOM,8,SubstituteFor,empty,39,39,100.0,1,,,,=39
+carriers,1,ID,string,3,0,0.0,3,CAR001,CAR003,,CAR001=1; CAR002=1; CAR003=1
+carriers,2,Name,string,3,0,0.0,3,DHL,UPS,,UPS=1; FedEx=1; DHL=1
+carriers,3,Type,string,3,0,0.0,1,Common,Common,,Common=3
+carriers,4,Status,string,3,0,0.0,1,Active,Active,,Active=3
+customers,1,ID,string,10,0,0.0,10,CUST001,CUST010,,CUST001=1; CUST002=1; CUST003=1; CUST004=1; CUST005=1
+customers,2,Name,string,10,0,0.0,10,Corner Pantry,Snowcap Outfitters,,Main Street Market=1; Evergreen Grocers=1; Hearthside Gifts=1; Northpoint Foods=1; Riverbend Pharmacy=1
+customers,3,Type,string,10,0,0.0,2,ecommerce,retailer,,retailer=9; ecommerce=1
+customers,4,Status,string,10,0,0.0,1,Active,Active,,Active=10
+customers,5,PrimaryLocation,string,10,0,0.0,10,LOC-CUST-1,LOC-CUST-9,,LOC-CUST-1=1; LOC-CUST-2=1; LOC-CUST-3=1; LOC-CUST-4=1; LOC-CUST-5=1
+demandPlan,1,ID,uuid-string,38,0,0.0,38,02dac70a-08b8-4dd5-8c55-561c6af11bb3,ffa84313-483c-4d30-bda6-a2e92856513f,,
+demandPlan,2,Product,string,38,0,0.0,8,PROD001,PROD008,,PROD001=8; PROD003=8; PROD008=8; PROD002=7; PROD004=2
+demandPlan,3,Location,string,38,0,0.0,1,LOC-WARE-001,LOC-WARE-001,,LOC-WARE-001=38
+demandPlan,4,StartDate,datetime,38,0,0.0,26,2026-12-07 09:00:00,2027-01-27 09:00:00,,
+demandPlan,5,PeriodLength,integer,38,0,0.0,3,7,90,days,7=31; 30=6; 90=1
+demandPlan,6,Quantity,integer,38,0,0.0,26,50,480,units (see UoM column; 'Each' everywhere),
+demandPlan,7,QuantityUOM,string,38,0,0.0,1,Each,Each,,Each=38
+inventoryThresholds,1,id,string,24,0,0.0,24,LOC-WARE-001_PART001,LOC-WARE-001_PROD008,,
+inventoryThresholds,2,LocationId,string,24,0,0.0,1,LOC-WARE-001,LOC-WARE-001,,LOC-WARE-001=24
+inventoryThresholds,3,ProductId,string,24,0,0.0,24,PART001,PROD008,,
+inventoryThresholds,4,UpperThreshold,integer,24,0,0.0,24,1460,9290,units (Each),
+inventoryThresholds,5,LowerThreshold,integer,24,0,0.0,19,540,950,units (Each),780=2; 890=2; 850=2; 620=2; 710=2
+locations,1,ID,string,17,0,0.0,17,LOC-CUST-1,SUP-0006,,LOC-WARE-001=1; LOC-CUST-9=1; SUP-0005=1; SUP-0004=1; SUP-0003=1
+locations,2,Name,string,17,0,0.0,17,CrunchCo Distribution Center,SUP-0006,,CrunchCo Distribution Center=1; LOC-CUST-9=1; SUP-0005=1; SUP-0004=1; SUP-0003=1
+locations,3,Type,string,17,0,0.0,3,Customer,Warehouse,,Customer=10; Supplier=6; Warehouse=1
+locations,4,Status,string,17,0,0.0,1,Active,Active,,Active=17
+locations,5,Street,string,17,0,0.0,17,1 Commerce Dr,9 Market Sq,,1500 Sweetwater Rd=1; 64 Summit Ave=1; 410 Mill St=1; 5 Orchard Rd=1; 88 Cocoa Ave=1
+locations,6,City,string,17,0,0.0,16,Allentown,York,,Harrisburg=2; Lancaster=1; York=1; Allentown=1; Reading=1
+locations,7,State,string,17,0,0.0,7,CA,VT,,PA=10; MD=2; DE=1; VT=1; CA=1
+locations,8,Country,string,17,0,0.0,1,USA,USA,,USA=17
+locations,9,Zip,integer,17,0,0.0,17,5401,93721,,17111=1; 21740=1; 68102=1; 93721=1; 05401=1
+locations,10,Coordinates,string,17,0,0.0,17,"36.737798, -119.787125","44.475882, -73.212072",,"40.264070, -76.795410=1; 39.641763, -77.719993=1; 41.256537, -95.934502=1; 36.737798, -119.787125=1; 44.475882, -73.212072=1"
+productInventory,1,id,uuid-string,120,0,0.0,120,03e8cb54-41fb-44b2-ab0d-889da81de0ee,ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74,,
+productInventory,2,LocationId,string,120,0,0.0,1,LOC-WARE-001,LOC-WARE-001,,LOC-WARE-001=120
+productInventory,3,ProductId,string,120,0,0.0,16,PART001,PART016,,PART004=9; PART008=9; PART001=8; PART003=8; PART006=8
+productInventory,4,Quantity,decimal,120,0,0.0,91,0.0,6164.0,units (see UoM column; 'Each' everywhere),
+productInventory,5,UoM,string,120,0,0.0,1,Each,Each,,Each=120
+productInventory,6,ExpirationDate,datetime,120,0,0.0,120,2026-11-21 12:01:00,2028-12-05 11:13:00,,
+products,1,ID,string,24,0,0.0,24,PART001,PROD008,,
+products,2,Name,string,24,0,0.0,24,Butter Sugar Cookies (12 ct),Winter Wonderland Grand Basket,,
+products,3,Type,string,24,0,0.0,2,Part,Product,,Part=16; Product=8
+products,4,Brand,string,24,16,66.67,2,CrunchCo,CrunchCo,,=16; CrunchCo=8
+products,5,Category,string,24,0,0.0,8,Beverage,Snacks,,Gift Basket=8; Cookies=4; Nuts=3; Snacks=3; Candy=2
+products,6,Family,string,24,0,0.0,14,Baked,Roasted,,Baked=4; Mixed=3; Roasted=3; Cookies=2; Peppermint=2
+products,7,ImageUrl,string,24,0,0.0,1,USD,USD,,USD=24
+purchaseOrderLines,1,ID,uuid-string,2974,0,0.0,2974,003078ee-aa72-4f98-9fd3-aafe8cc25717-10,ffaa1ade-a9a5-4930-98b1-81179023e308-30,,
+purchaseOrderLines,2,OrderId,uuid-string,2974,0,0.0,1510,003078ee-aa72-4f98-9fd3-aafe8cc25717,ffaa1ade-a9a5-4930-98b1-81179023e308,,
+purchaseOrderLines,3,lineNumber,integer,2974,0,0.0,3,10,30,,10=1510; 20=979; 30=485
+purchaseOrderLines,4,ProductId,string,2974,0,0.0,16,PART001,PART016,,PART015=209; PART013=200; PART002=198; PART016=196; PART005=194
+purchaseOrderLines,5,Quantity,integer,2974,0,0.0,46,50,500,units (see UoM column; 'Each' everywhere),
+purchaseOrderLines,6,UoM,string,2974,0,0.0,1,Each,Each,,Each=2974
+purchaseOrderLines,7,Status,string,2974,0,0.0,1,Active,Active,,Active=2974
+purchaseOrderLines,8,Value,decimal,2974,0,0.0,502,125.0,6000.0,USD (Currency),
+purchaseOrderLines,9,Currency,string,2974,0,0.0,1,USD,USD,,USD=2974
+purchaseOrders,1,ID,uuid-string,1510,0,0.0,1510,003078ee-aa72-4f98-9fd3-aafe8cc25717,ffaa1ade-a9a5-4930-98b1-81179023e308,,
+purchaseOrders,2,SupplierId,string,1510,0,0.0,6,SUP-0001,SUP-0006,,SUP-0001=271; SUP-0003=260; SUP-0002=259; SUP-0006=246; SUP-0004=245
+purchaseOrders,3,Status,string,1510,0,0.0,4,Closed,PartialShip,,Closed=1250; Open=150; FullShip=60; PartialShip=50
+purchaseOrders,4,PlacedDate,date,1510,0,0.0,22,2026-11-20,2026-12-11,,
+purchaseOrders,5,ShipTo,string,1510,0,0.0,1,LOC-WARE-001,LOC-WARE-001,,LOC-WARE-001=1510
+purchaseOrders,6,OrderValue,decimal,1510,0,0.0,1041,125.0,12810.0,USD (ValueCurrency),
+purchaseOrders,7,ValueCurrency,string,1510,0,0.0,1,USD,USD,,USD=1510
+purchaseOrders,8,RequestShipDate,date,1510,0,0.0,69,2026-11-21,2027-01-30,,
+purchaseOrders,9,RequestedDeliveryDate,date,1510,0,0.0,68,2026-11-21,2027-01-31,,
+salesOrderLines,1,ID,uuid-string,7161,0,0.0,7161,00142cc6-a014-4672-b7c3-eafc73e196a3-10,fff73415-b426-4ea5-88fb-13b20532044a-10,,
+salesOrderLines,2,OrderId,uuid-string,7161,0,0.0,3620,00142cc6-a014-4672-b7c3-eafc73e196a3,fff73415-b426-4ea5-88fb-13b20532044a,,
+salesOrderLines,3,lineNumber,integer,7161,0,0.0,3,10,30,,10=3620; 20=2393; 30=1148
+salesOrderLines,4,ProductId,string,7161,0,0.0,8,PROD001,PROD008,,PROD001=963; PROD008=916; PROD002=900; PROD007=885; PROD003=885
+salesOrderLines,5,Quantity,integer,7161,0,0.0,1,1,1,units (see UoM column; 'Each' everywhere),1=7161
+salesOrderLines,6,UoM,string,7161,0,0.0,1,Each,Each,,Each=7161
+salesOrderLines,7,Status,string,7161,0,0.0,1,Active,Active,,Active=7161
+salesOrderLines,8,Value,decimal,7161,0,0.0,8,29.99,89.99,USD (Currency),39.99=963; 54.99=916; 34.99=900; 89.99=885; 59.99=885
+salesOrderLines,9,Currency,string,7161,0,0.0,1,USD,USD,,USD=7161
+salesOrders,1,ID,uuid-string,3620,0,0.0,3620,00142cc6-a014-4672-b7c3-eafc73e196a3,fff73415-b426-4ea5-88fb-13b20532044a,,
+salesOrders,2,CustomerId,string,3620,0,0.0,10,CUST001,CUST010,,CUST003=411; CUST008=374; CUST009=371; CUST006=370; CUST007=361
+salesOrders,3,Status,string,3620,0,0.0,4,Closed,PartialShip,,Closed=2950; Open=400; FullShip=150; PartialShip=120
+salesOrders,4,Type,string,3620,0,0.0,1,Sales,Sales,,Sales=3620
+salesOrders,5,PlacedDate,date,3620,0,0.0,22,2026-11-20,2026-12-11,,
+salesOrders,6,ShipTo,string,3620,0,0.0,10,LOC-CUST-1,LOC-CUST-9,,LOC-CUST-3=411; LOC-CUST-8=374; LOC-CUST-9=371; LOC-CUST-6=370; LOC-CUST-7=361
+salesOrders,7,OrderValue,decimal,3620,0,0.0,47,29.99,204.97,USD (ValueCurrency),
+salesOrders,8,ValueCurrency,string,3620,0,0.0,1,USD,USD,,USD=3620
+salesOrders,9,RequestShipDate,date,3620,0,0.0,65,2026-11-21,2027-01-25,,
+salesOrders,10,RequestedDeliveryDate,date,3620,0,0.0,68,2026-11-23,2027-01-30,,
+salesOrders,11,CommittedShipDate,date,3620,0,0.0,66,2026-11-21,2027-01-25,,
+salesOrders,12,CommittedDeliveryDate,date,3620,0,0.0,71,2026-11-22,2027-01-31,,
+salesShipmentLines,1,ID,uuid-string,6625,0,0.0,6625,001b9560-f69d-4926-b6fb-80c0597127d1-10,fff8e917-2f70-4315-bfd8-962dec69612b-10,,
+salesShipmentLines,2,ShipmentId,uuid-string,6625,0,0.0,4204,001b9560-f69d-4926-b6fb-80c0597127d1,fff8e917-2f70-4315-bfd8-962dec69612b,,
+salesShipmentLines,3,lineNumber,integer,6625,0,0.0,3,10,30,,10=4204; 20=1742; 30=679
+salesShipmentLines,4,OrderLineId,uuid-string,6625,0,0.0,6279,00142cc6-a014-4672-b7c3-eafc73e196a3-10,fff73415-b426-4ea5-88fb-13b20532044a-10,,
+salesShipmentLines,5,OrderId,uuid-string,6625,0,0.0,3220,00142cc6-a014-4672-b7c3-eafc73e196a3,fff73415-b426-4ea5-88fb-13b20532044a,,
+salesShipmentLines,6,OrderLineNumber,integer,6625,0,0.0,3,10,30,,10=3535; 20=2088; 30=1002
+salesShipmentLines,7,ProductId,string,6625,0,0.0,8,PROD001,PROD008,,PROD001=893; PROD008=849; PROD006=823; PROD003=820; PROD007=817
+salesShipmentLines,8,Quantity,integer,6625,0,0.0,2,0,1,units (see UoM column; 'Each' everywhere),1=6245; 0=380
+salesShipmentLines,9,UoM,string,6625,0,0.0,1,Each,Each,,Each=6625
+salesShipments,1,ID,uuid-string,4204,0,0.0,4204,001b9560-f69d-4926-b6fb-80c0597127d1,fff8e917-2f70-4315-bfd8-962dec69612b,,
+salesShipments,2,CustomerId,string,4204,0,0.0,10,CUST001,CUST010,,CUST003=498; CUST006=447; CUST008=433; CUST002=418; CUST005=416
+salesShipments,3,Status,string,4204,0,0.0,2,Delivered,Shipped,,Delivered=3934; Shipped=270
+salesShipments,4,CarrierID,string,4204,0,0.0,3,CAR001,CAR003,,CAR002=1437; CAR003=1388; CAR001=1379
+salesShipments,5,OriginId,string,4204,0,0.0,1,LOC-WARE-001,LOC-WARE-001,,LOC-WARE-001=4204
+salesShipments,6,DestinationId,string,4204,0,0.0,10,LOC-CUST-1,LOC-CUST-9,,LOC-CUST-3=498; LOC-CUST-6=447; LOC-CUST-8=433; LOC-CUST-2=418; LOC-CUST-5=416
+salesShipments,7,ShipDate,datetime,4204,0,0.0,22,2026-11-20 09:00:00,2026-12-11 09:00:00,,
+salesShipments,8,ETA,datetime,4204,0,0.0,26,2026-11-21 09:00:00,2026-12-16 09:00:00,,
+salesShipments,9,DeliveryDate,datetime,4204,270,6.42,21,2026-11-20 09:00:00,2026-12-09 09:00:00,,
+salesShipments,10,RequestedDeliveryDate,datetime,4204,0,0.0,27,2026-11-23 09:00:00,2026-12-19 09:00:00,,
+salesShipments,11,CommittedDeliveryDate,datetime,4204,0,0.0,30,2026-11-22 09:00:00,2026-12-21 09:00:00,,
+salesShipments,12,TransportMode,string,4204,4065,96.69,3,Rail,Truck,,=4065; Truck=74; Rail=65
+salesShipments,13,LatestCoordinate,string,4204,3934,93.58,271,"39.31996776379939,-76.61767911541422","40.780519665689724,-77.83366611208542",,
+suppliers,1,ID,string,6,0,0.0,6,SUP-0001,SUP-0006,,SUP-0001=1; SUP-0002=1; SUP-0003=1; SUP-0004=1; SUP-0005=1
+suppliers,2,Name,string,6,0,0.0,6,Cocoa Ridge Chocolatiers,Ribbon & Box Packaging,,North Pole Confections=1; Golden Oven Bakery=1; Cocoa Ridge Chocolatiers=1; Harvest Hollow Nut Co.=1; Prairie Crunch Snacks=1
+suppliers,3,Type,string,6,0,0.0,3,commodity,strategic,,strategic=2; operational=2; commodity=2
+suppliers,4,Status,string,6,0,0.0,1,Active,Active,,Active=6
+suppliers,5,PrimaryLocation,string,6,0,0.0,6,SUP-0001,SUP-0006,,SUP-0001=1; SUP-0002=1; SUP-0003=1; SUP-0004=1; SUP-0005=1
+supplyShipmentLines,1,ID,uuid-string,2786,0,0.0,2786,002322bd-82d3-4776-b252-871ab25a4f5c-10,ffdb8450-0607-4bb2-af9f-f79a2e879b42-10,,
+supplyShipmentLines,2,ShipmentId,uuid-string,2786,0,0.0,1777,002322bd-82d3-4776-b252-871ab25a4f5c,ffdb8450-0607-4bb2-af9f-f79a2e879b42,,
+supplyShipmentLines,3,lineNumber,integer,2786,0,0.0,3,10,30,,10=1777; 20=719; 30=290
+supplyShipmentLines,4,OrderLineId,uuid-string,2786,0,0.0,2649,003078ee-aa72-4f98-9fd3-aafe8cc25717-10,ffaa1ade-a9a5-4930-98b1-81179023e308-30,,
+supplyShipmentLines,5,OrderId,uuid-string,2786,0,0.0,1360,003078ee-aa72-4f98-9fd3-aafe8cc25717,ffaa1ade-a9a5-4930-98b1-81179023e308,,
+supplyShipmentLines,6,OrderLineNumber,integer,2786,0,0.0,3,10,30,,10=1487; 20=866; 30=433
+supplyShipmentLines,7,ProductId,string,2786,0,0.0,16,PART001,PART016,,PART015=194; PART002=193; PART004=186; PART005=182; PART016=182
+supplyShipmentLines,8,Quantity,integer,2786,0,0.0,201,13,500,units (see UoM column; 'Each' everywhere),
+supplyShipmentLines,9,UoM,string,2786,0,0.0,1,Each,Each,,Each=2786
+supplyShipments,1,ID,uuid-string,1777,0,0.0,1777,002322bd-82d3-4776-b252-871ab25a4f5c,ffdb8450-0607-4bb2-af9f-f79a2e879b42,,
+supplyShipments,2,SupplierId,string,1777,0,0.0,6,SUP-0001,SUP-0006,,SUP-0001=317; SUP-0002=313; SUP-0003=296; SUP-0005=285; SUP-0006=284
+supplyShipments,3,Status,string,1777,0,0.0,2,Delivered,Shipped,,Delivered=1667; Shipped=110
+supplyShipments,4,CarrierID,string,1777,0,0.0,3,CAR001,CAR003,,CAR001=660; CAR002=590; CAR003=527
+supplyShipments,5,OriginId,string,1777,0,0.0,6,SUP-0001,SUP-0006,,SUP-0001=317; SUP-0002=313; SUP-0003=296; SUP-0005=285; SUP-0006=284
+supplyShipments,6,DestinationId,string,1777,0,0.0,1,LOC-WARE-001,LOC-WARE-001,,LOC-WARE-001=1777
+supplyShipments,7,ShipDate,datetime,1777,0,0.0,22,2026-11-20 09:00:00,2026-12-11 09:00:00,,
+supplyShipments,8,ETA,datetime,1777,0,0.0,29,2026-11-21 09:00:00,2026-12-19 09:00:00,,
+supplyShipments,9,DeliveryDate,datetime,1777,110,6.19,23,2026-11-20 09:00:00,2026-12-11 09:00:00,,
+supplyShipments,10,RequestedDeliveryDate,datetime,1777,0,0.0,30,2026-11-21 09:00:00,2026-12-20 09:00:00,,
+supplyShipments,11,CommittedDeliveryDate,datetime,1777,0,0.0,30,2026-11-22 09:00:00,2026-12-21 09:00:00,,
+supplyShipments,12,TransportMode,string,1777,1722,96.9,3,Rail,Truck,,=1722; Truck=30; Rail=25
+supplyShipments,13,LatestCoordinate,string,1777,1667,93.81,111,"36.94192894146307,-117.2983949025878","43.969299731224844,-73.64306357650632",,

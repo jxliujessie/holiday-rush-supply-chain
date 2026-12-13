@@ -1,0 +1,16 @@
+# FreshOpt companion services. SCO itself runs from the official sco-community-setup-example
+# compose (started by setup.sh); IRIS reaches these services via host.docker.internal.
+services:
+  weather-mock:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/app/server.py"]
+    working_dir: /app
+    volumes:
+      - ./weather-mock:/app:ro
+    environment:
+      PORT: "8080"
+      MOCK_SCENARIO: ${MOCK_SCENARIO:-storm-incoming}
+      MOCK_STORM_IN_HOURS: ${MOCK_STORM_IN_HOURS:-18}
+    ports:
+      - "8089:8080"
+    restart: unless-stopped

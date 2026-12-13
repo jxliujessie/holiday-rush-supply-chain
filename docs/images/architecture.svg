@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .sco { fill:#eef0f3; stroke:#8a929c; stroke-width:1.2; }
+      .fo  { fill:#e3eefc; stroke:#2a6fd6; stroke-width:1.4; }
+      .ext { fill:#fff; stroke:#8a929c; stroke-width:1.2; stroke-dasharray:5 3; }
+      .t   { fill:#1d2228; }
+      .s   { fill:#4b545e; font-size:11.5px; }
+      .h   { font-weight:600; }
+      .ln  { stroke:#555; stroke-width:1.4; fill:none; marker-end:url(#a); }
+    </style>
+  </defs>
+  <rect width="1100" height="620" fill="#ffffff"/>
+  <text x="20" y="30" class="t h" font-size="17">FreshOpt on InterSystems Supply Chain Orchestrator (CE 2026.1-1.7.3)</text>
+  <rect x="770" y="14" width="16" height="12" class="sco"/><text x="792" y="25" class="s">SCO / IRIS built-in</text>
+  <rect x="910" y="14" width="16" height="12" class="fo"/><text x="932" y="25" class="s">FreshOpt (this repo)</text>
+
+  <!-- external sources -->
+  <rect x="20" y="70" width="200" height="74" rx="8" class="ext"/>
+  <text x="32" y="93" class="t h">CrunchCo dataset</text>
+  <text x="32" y="112" class="s">official starter repo, pinned commit</text>
+  <text x="32" y="128" class="s">fetched by setup.sh, not committed</text>
+
+  <rect x="20" y="190" width="200" height="74" rx="8" class="ext"/>
+  <text x="32" y="213" class="t h">Weather source</text>
+  <text x="32" y="232" class="s">mock container (default) or</text>
+  <text x="32" y="248" class="s">live Open-Meteo API</text>
+
+  <rect x="20" y="460" width="200" height="90" rx="8" class="ext"/>
+  <text x="32" y="483" class="t h">Warehouse manager</text>
+  <text x="32" y="502" class="s">browser: /freshopt/ dashboard</text>
+  <text x="32" y="518" class="s">(SCO login)</text>
+  <text x="32" y="534" class="s">or any REST client</text>
+
+  <!-- IRIS / SCO container -->
+  <rect x="260" y="50" width="820" height="550" rx="12" fill="none" stroke="#8a929c" stroke-width="1.5"/>
+  <text x="276" y="72" class="t h">SCO container: IRIS, namespace SC</text>
+
+  <rect x="280" y="86" width="190" height="64" rx="8" class="fo"/>
+  <text x="292" y="108" class="t h">Loader + reconcile</text>
+  <text x="292" y="126" class="s">SCO Data API upsert,</text>
+  <text x="292" y="141" class="s">174 count/sum checks</text>
+
+  <rect x="510" y="86" width="190" height="64" rx="8" class="sco"/>
+  <text x="522" y="108" class="t h">SC_Data</text>
+  <text x="522" y="126" class="s">orders, POs, shipments,</text>
+  <text x="522" y="141" class="s">lots, BOM, thresholds</text>
+
+  <rect x="280" y="190" width="190" height="80" rx="8" class="fo"/>
+  <text x="292" y="212" class="t h">Weather Business Service</text>
+  <text x="292" y="230" class="s">in SCO's production;</text>
+  <text x="292" y="246" class="s">readings + alert rule</text>
+  <text x="292" y="262" class="s">(Task 3)</text>
+
+  <rect x="510" y="190" width="190" height="80" rx="8" class="sco"/>
+  <text x="522" y="212" class="t h">SCO Issues</text>
+  <text x="522" y="230" class="s">open / escalate / close</text>
+  <text x="522" y="246" class="s">category Humidity</text>
+
+  <rect x="740" y="86" width="320" height="110" rx="8" class="sco"/>
+  <text x="752" y="108" class="t h">SCO Analytics cubes + Business KPIs</text>
+  <text x="752" y="127" class="s">native: SupplyShipment, SalesOrder(Line), Inventory, Issue</text>
+  <rect x="752" y="138" width="296" height="48" rx="6" class="fo"/>
+  <text x="762" y="157" class="s">FreshOpt cubes: Backlog, Expiry, Weather; 6 KPI</text>
+  <text x="762" y="173" class="s">definitions in kpi/*.json (Tasks 1, 3, 4)</text>
+
+  <rect x="740" y="230" width="320" height="64" rx="8" class="fo"/>
+  <text x="752" y="252" class="t h">REST API /api/freshopt/v1</text>
+  <text x="752" y="270" class="s">next-expiring lot (Task 2), inventory/parts,</text>
+  <text x="752" y="285" class="s">humidity status/poll, plans (reads SC_Data)</text>
+
+  <rect x="280" y="330" width="420" height="150" rx="8" class="fo"/>
+  <text x="292" y="352" class="t h">Optimizer (Embedded Python, FreshOpt.Opt.Runner)</text>
+  <text x="292" y="372" class="s">freshopt.opt: reads SC_Data in-process (iris.sql)</text>
+  <text x="292" y="390" class="s">two-stage stochastic MILP: PO-line cuts + new orders (1st stage);</text>
+  <text x="292" y="408" class="s">assembly, FEFO lot cohorts with 21-day guard, backlog (per scenario)</text>
+  <text x="292" y="426" class="s">supplier-delay scenarios from SCO delivery history</text>
+  <text x="292" y="444" class="s">objective: (1-λ)·E[cost] + λ·CVaR90; solver HiGHS (highspy)</text>
+  <text x="292" y="462" class="s">held-out evaluation vs reorder-point baselines</text>
+
+  <rect x="740" y="330" width="320" height="64" rx="8" class="fo"/>
+  <text x="752" y="352" class="t h">FreshOpt.Plan.Run / Action</text>
+  <text x="752" y="370" class="s">stored plans, actions reducePO / newPO</text>
+  <text x="752" y="385" class="s">GET /plans/latest, POST /plans/run</text>
+
+  <rect x="740" y="460" width="320" height="90" rx="8" class="fo"/>
+  <text x="752" y="482" class="t h">Dashboard /freshopt/ (Task 4)</text>
+  <text x="752" y="500" class="s">static page served from IRIS; data fetched</text>
+  <text x="752" y="516" class="s">with the user's own SCO credentials from the</text>
+  <text x="752" y="532" class="s">SCO KPI API + /api/freshopt/v1</text>
+
+  <!-- flows -->
+  <path class="ln" d="M220,107 L278,118"/>
+  <path class="ln" d="M470,118 L508,118"/>
+  <path class="ln" d="M220,227 L278,230"/>
+  <path class="ln" d="M470,230 L508,230"/>
+  <path class="ln" d="M700,118 L738,130"/>
+  <path class="ln" d="M700,214 L720,214 L720,178 L738,178"/>
+  <path class="ln" d="M520,150 L520,170 L490,170 L490,328"/>
+  <path class="ln" d="M700,362 L738,362"/>
+  <path class="ln" d="M900,394 L900,458"/>
+  <path class="ln" d="M1060,160 L1072,160 L1072,500 L1062,500"/>
+  <path class="ln" d="M738,505 L222,505"/>
+</svg>

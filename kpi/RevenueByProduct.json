@@ -1,0 +1,18 @@
+{
+  "name": "RevenueByProduct",
+  "label": "Order revenue (USD)",
+  "description": "Sum of sales order line value (all orders in the dataset window), from the shipped SalesOrderLineCube. Expand by product.",
+  "type": "DeepSee",
+  "baseObject": "SalesOrderLine",
+  "status": "Active",
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "SalesOrderLineCube",
+    "kpiMeasure": "lineValue",
+    "valueType": "raw",
+    "kpiDimensions": [
+      {"name": "product", "label": "Product", "cubeDimension": "[productFamily].[H1].[productName]"},
+      {"name": "customer", "label": "Customer", "cubeDimension": "[customer].[H1].[name]"}
+    ]
+  }
+}

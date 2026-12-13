@@ -1,0 +1,5 @@
+POStatus,count,mean,min,max
+Closed,2465.0,1.0,1.0,1.0
+FullShip,118.0,1.0,1.0,1.0
+Open,293.0,0.0,0.0,0.0
+PartialShip,98.0,0.594,0.0,1.0
