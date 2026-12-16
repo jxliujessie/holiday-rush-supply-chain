@@ -29,7 +29,7 @@ Deadlines (11:59 PM ET):
 
 ## Repository audit (2026-12-13)
 
-- **Commit author and committer:** `Jessie Liu <151713823+jxliujessie@users.noreply.github.com>` (GitHub noreply, from the public user id). The earlier commit carrying the machine hostname was amended, and its unreachable objects were pruned.
+- **Commit author and committer:** `Jiaxin LIU <151713823+jxliujessie@users.noreply.github.com>` from 2026-12-16; the five earlier commits carry the name `Jessie Liu` with the same noreply address (public history not rewritten) (GitHub noreply, from the public user id). The earlier commit carrying the machine hostname was amended, and its unreachable objects were pruned.
 - **Tracked files:**
   - no local paths, hostnames, personal emails, tokens or keys;
   - the only credential is the documented CE default `SuperUser` / `SYS`, for the local instance only.
