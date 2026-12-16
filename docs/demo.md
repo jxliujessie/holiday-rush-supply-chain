@@ -36,7 +36,7 @@ Expected answer: a lot of PART003 with 2,960 units, expiring 2027-01-11. That is
 
 ## 4. A storm is coming (Task 3)
 
-Switch the weather mock to an incoming storm and poll right away. Otherwise the Business Service polls every 15 minutes.
+Switch the weather mock to an incoming storm and poll right away. Otherwise the Business Service polls every 15 minutes. A manual poll also refreshes the `FreshOptWeather` cube, so the humidity KPI tile updates at once.
 
 ```bash
 curl -X POST localhost:8089/scenario -d '{"name":"storm-incoming","startsInHours":6}'

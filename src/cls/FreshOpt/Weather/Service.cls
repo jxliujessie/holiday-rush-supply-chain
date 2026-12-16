@@ -25,7 +25,7 @@ Method OnProcessInput(pInput As %RegisteredObject, Output pOutput As %Registered
         set res = ##class(FreshOpt.Weather.Alerts).Evaluate(..LocationId)
         do ##class(FreshOpt.Weather.Reading).Prune(30)
         $$$LOGINFO("weather "_poll.source_": observed "_$select($isobject(poll.observed): poll.observed.relativeHumidity_"%", 1: "n/a")_", "_poll.forecastHours_" forecast hours; level="_res.level_" issue "_res.action_" "_res.issueUid)
-        set sc = ##class(FreshOpt.Setup).BuildCubes("FreshOptWeather")
+        do ##class(FreshOpt.Weather.Feed).RefreshCube()
     } catch e {
         $$$LOGERROR("weather poll failed: "_e.DisplayString())
     }

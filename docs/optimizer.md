@@ -175,7 +175,7 @@ Evaluation used 200 held-out scenarios. Costs are USD over the 35-day horizon. T
 What drives the result:
 - **Cutting open PO lines.** The plan reduces 40.5k of the 64.7k reducible units, about $274k at cost. Those units would arrive and become unshippable before demand can use them.
 - **About 20 timed new orders**, mostly for components whose pipeline lands too late (PART004, PART008, PART003).
-- **Waste of stock already on hand:** about 37.7k units. It is the same for every policy, because it is already too close to expiry to use.
+- **Waste of stock already on hand:** 37.7k units under FreshOpt (38.0k and 39.6k under the two baselines in outcome A; 35.0k for every policy in outcome B). Most of it is already too close to expiry to use under any policy.
 
 What the experiments show about the "risk-aware" parts, stated plainly:
 - **Supplier-delay scenarios (stochastic vs expected-delay plan): helps.** They save about $28k in A and $26k in B, beyond the CI.

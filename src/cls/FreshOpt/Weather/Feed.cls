@@ -88,10 +88,27 @@ ClassMethod PollNow(locationId As %String = "LOC-WARE-001", baseUrl As %String =
     try {
         set poll = ..Poll(locationId, baseUrl)
         set poll.alert = ##class(FreshOpt.Weather.Alerts).Evaluate(locationId)
+        // keep the WarehouseHumidityRisk KPI in step with a manual poll
+        set poll.cube = ..RefreshCube()
         return poll.%ToJSON()
     } catch e {
         return {"error": ($system.Status.GetOneErrorText(e.AsStatus()))}.%ToJSON()
     }
+}
+
+/// Rebuild the FreshOptWeather cube that feeds the WarehouseHumidityRisk KPI.
+/// Serialised so that concurrent polls (Business Service, REST, setup) never build it at once.
+ClassMethod RefreshCube() As %String
+{
+    lock +^FreshOpt.Lock("cube", "FreshOptWeather"):60
+    if '$test quit "skipped: cube build already running"
+    try {
+        set out = ##class(FreshOpt.Setup).BuildCubes("FreshOptWeather")
+    } catch e {
+        set out = "ERROR " _ e.DisplayString()
+    }
+    lock -^FreshOpt.Lock("cube", "FreshOptWeather")
+    quit out
 }
 
 }

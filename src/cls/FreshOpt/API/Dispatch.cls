@@ -20,7 +20,8 @@ Parameter CHARSET = "utf-8";
 
 Parameter HandleCorsRequest = 1;
 
-Parameter VERSION = "0.1.0";
+/// Keep equal to <Version> in module.xml (checked by tests/test_sco_integration.py)
+Parameter VERSION = "0.4.0";
 
 XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
 {

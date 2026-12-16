@@ -50,6 +50,7 @@ Deadlines (11:59 PM ET):
 | Dashboard in a browser | Headless Chrome signs in through the page and renders every panel (screenshots in `docs/images/`) |
 | IPM | IPM 0.10.11 installed from the community registry; `zpm "enable -map -repos -ns SC"`; `zpm "load"` of the clone: all phases SUCCESS; health ok; 42 tests still pass |
 | Bug found and fixed | Concurrent polls could open duplicate Humidity issues. Now serialised; regression test added. |
+| Fixes 2026-12-16 (user's instance, not a fresh clone) | A manual poll (`POST /humidity/poll`, dashboard *Poll weather*) now refreshes the `FreshOptWeather` cube, so the humidity KPI updates at once; cube builds serialised. `/health` reported version 0.1.0, now 0.4.0 = `module.xml`. Two regression tests added (both failed before the fix); `pytest -q tests`: 44 passed. |
 
 ## Manual steps (yours)
 

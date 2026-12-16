@@ -256,6 +256,34 @@ def test_concurrent_polls_open_one_issue(client, mock_weather):
     assert actions.count("created") == 1, actions
 
 
+def _kpi(client, name):
+    req = urllib.request.Request(f"{client.base}/api/SC/scbi/v1/kpi/values/{name}", headers={"Authorization": client._auth})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())["values"][0]["value"]
+
+
+def test_manual_poll_refreshes_humidity_kpi(client, mock_weather):
+    """Regression: POST /humidity/poll (dashboard 'Poll weather') must update the WarehouseHumidityRisk KPI
+    at once, not only on the Business Service's next 15-minute cycle."""
+    _mock("dry")
+    r = _poll(client)
+    assert r["cube"].startswith("FreshOptWeather=OK"), r
+    assert _kpi(client, "WarehouseHumidityRisk") == 0
+    _mock("storm-now")
+    assert _poll(client)["cube"].startswith("FreshOptWeather=OK")
+    assert _kpi(client, "WarehouseHumidityRisk") > 0
+    _mock("dry")
+    _poll(client)
+    assert _kpi(client, "WarehouseHumidityRisk") == 0
+
+
+def test_health_version_matches_module_xml(client):
+    import re
+    want = re.search(r"<Version>([^<]+)</Version>", (ROOT / "module.xml").read_text()).group(1)
+    code, h = api(client, "health")
+    assert code == 200 and h["status"] == "ok" and h["version"] == want
+
+
 def test_dashboard_page_is_served_and_apis_need_login(client):
     with urllib.request.urlopen(f"{client.base}/freshopt/", timeout=10) as r:
         assert r.status == 200 and r.read() == (ROOT / "web" / "dashboard.html").read_bytes()
