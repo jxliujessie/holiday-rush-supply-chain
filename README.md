@@ -304,6 +304,10 @@ The dashboard is an IRIS-served HTML page, not Power BI or Tableau.
 | `docs/` | Optimizer model, demo guide, architecture, data dictionary and audit, SCO platform notes, contest requirements, Open Exchange listing, submission checklist |
 | `outputs/` | Aggregate audit results, optimizer experiment results (row-level outputs are regenerated, not committed) |
 
+## AI assistance
+
+FreshOpt was developed with an AI coding assistant (Anthropic's Claude, via Claude Code) for code, documentation and the demo video's narration and assembly. Every number in this README and the docs comes from runs on the SCO instance described here.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The CrunchCo dataset and the SCO image are not part of this repository. They are fetched from their official sources under their own terms.
