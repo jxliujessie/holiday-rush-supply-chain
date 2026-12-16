@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreshOpt · Holiday supply chain dashboard</title>
+<style>
+/* Tokens: reference dataviz palette (validated), light + dark selected separately */
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --seq-dark: #1757ac; --seq-mid: #338ced; --seq-light: #84b9f3; --series-1: #257de0;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --on-warning: #0b0b0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --seq-dark: #9dc8f7; --seq-mid: #338ced; --seq-light: #1757ac; --series-1: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --seq-dark: #9dc8f7; --seq-mid: #338ced; --seq-light: #1757ac; --series-1: #338ced;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { min-height: 100vh; background: var(--page); color: var(--text-primary);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px 20px 24px; }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+header h1 { font-size: 20px; margin: 0; font-weight: 650; }
+header .meta { color: var(--text-secondary); font-size: 13px; }
+header .spacer { flex: 1; }
+button { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--axis); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 14px; margin: 0 0 2px; font-weight: 650; }
+.card .sub { color: var(--text-secondary); font-size: 12px; margin-bottom: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tile .label { color: var(--text-secondary); font-size: 12px; min-height: 32px; }
+.tile .value { font-size: 32px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile .detail { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-primary); margin-top: 6px; }
+.status .dot { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center;
+  font-size: 11px; font-weight: 700; color: #fff; line-height: 1; }
+.status.good .dot { background: var(--good); } .status.warning .dot { background: var(--warning); color: var(--on-warning); }
+.status.serious .dot { background: var(--serious); } .status.critical .dot { background: var(--critical); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.stack { display: grid; gap: 12px; align-content: start; }
+.hum-head { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 6px; }
+.hum-head .big { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hum-head .lbl { color: var(--text-secondary); font-size: 12px; }
+.issue { font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--grid); padding-top: 8px; margin-top: 4px; }
+.issue b { color: var(--text-primary); font-weight: 600; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+.rows { display: grid; gap: 6px; }
+.row { display: grid; grid-template-columns: minmax(110px, 1.2fr) minmax(60px, 2fr) 64px; gap: 10px; align-items: center; font-size: 13px; outline: none; border-radius: 4px; }
+.row:focus-visible { box-shadow: 0 0 0 2px var(--series-1); }
+.row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .fig { text-align: right; font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 10px; border-radius: 4px; background: var(--grid); }
+.bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--series-1); }
+.row:hover .bar, .row:focus .bar { filter: brightness(1.12); }
+.target { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-primary); }
+.plain .track { background: none; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--axis); }
+td { padding: 5px 6px; border-bottom: 1px solid var(--grid); }
+td.num, th.num { text-align: right; }
+.seg { display: flex; gap: 2px; height: 10px; min-width: 120px; }
+.seg span { display: block; height: 100%; }
+.seg span:first-child { border-radius: 4px 0 0 4px; } .seg span:last-child { border-radius: 0 4px 4px 0; }
+.seg span:only-child { border-radius: 4px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.flag { font-size: 12px; white-space: nowrap; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,.15); border-radius: 6px; padding: 6px 8px;
+  font-size: 12px; display: none; max-width: 260px; }
+#entry { max-width: 760px; margin: 8vh auto; }
+#entry .brand { font-size: 28px; margin: 0 0 4px; }
+#entry > .sub { margin-bottom: 20px; }
+.entry-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.entry-grid > .card { flex: 1 1 300px; max-width: 372px; display: flex; flex-direction: column; }
+.entry-grid .sub { flex: 1; }
+.entry-grid button { margin-top: 14px; width: 100%; padding: 7px; }
+.entry-grid code { font-size: 12px; overflow-wrap: anywhere; }
+.viz-root [hidden] { display: none !important; }
+#login label { display: block; font-size: 12px; color: var(--text-secondary); margin: 10px 0 4px; }
+#login input { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px;
+  background: var(--surface-1); color: var(--text-primary); }
+.demo-note { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--series-1);
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+.demo-note span { flex: 1; }
+.err { color: var(--critical); font-size: 12px; margin-top: 8px; }
+.foot { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
+.grid3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.25fr); gap: 20px; }
+.grid3 h3 { font-size: 13px; margin: 4px 0 2px; font-weight: 600; }
+td.better { font-weight: 650; }
+#planNew td { white-space: nowrap; }
+.foot code { font-size: 11px; }
+@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid3 { grid-template-columns: 1fr; } }
+@media (forced-colors: active) { .bar, .seg span, .status .dot { forced-color-adjust: none; border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <div id="entry" hidden>
+   <h1 class="brand">FreshOpt</h1>
+   <div class="sub">Risk-aware supply chain optimization for perishable products, on InterSystems Supply Chain Orchestrator (SCO).</div>
+   <div class="entry-grid">
+    <section class="card" id="demoCard" hidden>
+      <h2>Explore the demo</h2>
+      <div class="sub">A read-only replay of real API responses, recorded <span id="demoWhen"></span> from a local FreshOpt install on SCO. No credentials needed. Nothing is computed in the browser.</div>
+      <button id="demoStart" type="button">Launch demo</button>
+    </section>
+    <section class="card" id="noServer" hidden>
+      <h2>Connect to SCO</h2>
+      <div class="sub">Live mode runs on your own SCO instance: install FreshOpt with <code>./setup.sh</code> (<a href="https://github.com/jxliujessie/holiday-rush-supply-chain#install-from-a-clean-clone">README</a>), then open <code>http://localhost:52773/freshopt/</code> and sign in with your SCO user.</div>
+    </section>
+  <form id="login" class="card" hidden>
+    <h2>Connect to SCO</h2>
+    <div class="sub">Sign in with your SCO user. The credentials stay in this tab's memory and are sent only to this server.</div>
+    <label for="u">User</label><input id="u" autocomplete="username" required>
+    <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+   </div>
+  </div>
+
+  <main id="app" hidden>
+    <header>
+      <h1>FreshOpt · Holiday supply chain</h1>
+      <span class="meta" id="asOf"></span>
+      <span class="spacer"></span>
+      <span class="meta" id="updated"></span>
+      <button id="poll" type="button" title="Poll the weather feed now and re-evaluate the humidity alert">Poll weather</button>
+      <button id="refresh" type="button">Refresh</button>
+    </header>
+
+    <div class="demo-note" id="demoNote" role="status" hidden><span id="demoText"></span><button id="demoExit" type="button">Exit demo</button></div>
+    <section class="tiles" id="tiles" aria-label="Key indicators"></section>
+
+    <section class="grid2">
+      <div class="card" id="humidity">
+        <h2>Warehouse humidity · LOC-WARE-001</h2>
+        <div class="sub" id="humSub"></div>
+        <div class="hum-head" id="humHead"></div>
+        <div id="humChart" role="img"></div>
+        <div class="issue" id="humIssue"></div>
+      </div>
+      <div class="card">
+        <h2>Supplier on-time delivery</h2>
+        <div class="sub">Delivered shipments arriving by the committed date (±8 h). Tick = 90 % target. Right column: vs requested date.</div>
+        <div class="rows" id="suppliers"></div>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>Components: ship life at the as-of date</h2>
+        <div class="sub">Units on hand at LOC-WARE-001 by expiry (Task 2 rule: shippable only if it expires more than 21 days after the as-of date), against the minimum threshold and the open-order backlog exploded through the BOM. Riskiest first.</div>
+        <div class="legend" id="partsLegend"></div>
+        <div style="overflow-x:auto"><table id="parts"></table></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Order revenue by product (USD)</h2>
+          <div class="sub">Sales order line value, all orders in the dataset.</div>
+          <div class="rows" id="revenue"></div>
+        </div>
+        <div class="card">
+          <h2>Late open orders by customer</h2>
+          <div class="sub">Unshipped units, committed ship date before the as-of date.</div>
+          <div class="rows" id="late"></div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="planCard" style="margin-bottom:12px">
+      <div style="display:flex;gap:12px;align-items:baseline"><h2>Recommended actions · FreshOpt optimizer</h2><span class="spacer" style="flex:1"></span>
+        <span class="meta" id="runMsg" style="color:var(--text-secondary);font-size:12px"></span>
+        <button id="runOpt" type="button" title="Run the optimizer inside IRIS (Embedded Python + HiGHS) on current SC_Data and store the plan">Re-run optimizer</button></div>
+      <div class="sub" id="planSub"></div>
+      <div class="grid3">
+        <div><h3>Plan vs reorder-point baseline</h3><div class="sub" id="evalSub"></div><table id="planEval"></table></div>
+        <div><h3>Cut open PO lines, by component</h3><div class="sub">Units that would arrive and become unshippable before they can be used.</div><div class="rows" id="planCuts"></div></div>
+        <div><h3>New orders</h3><div class="sub">Order date, supplier, quantity (expected arrival = order date + median lead time).</div><div style="overflow-x:auto"><table id="planNew"></table></div></div>
+      </div>
+    </section>
+    <div class="foot">Sources: SCO KPI API <code>/api/SC/scbi/v1/kpi</code> (SupplierOnTimeDelivery, SupplierOnTimeVsRequested, LateSalesOrders, ExpiringInventoryShare, RevenueByProduct, WarehouseHumidityRisk) and FreshOpt API <code>/api/freshopt/v1</code> (inventory/parts, humidity/status, plans/latest).</div>
+  </main>
+  <div id="tip" role="tooltip"></div>
+</div>
+<script>
+"use strict";
+const KPI = "/api/SC/scbi/v1/kpi", FO = "/api/freshopt/v1";
+let auth = null, snapshot = null, demo = false, demoState = "calm";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const ICON = {good: "✓", warning: "!", serious: "▲", critical: "✕"};
+const LABEL = {good: "On target", warning: "Watch", serious: "Serious", critical: "Off target"};
+const statusHtml = (s, label) => s ? `<span class="status ${s}"><span class="dot" aria-hidden="true">${ICON[s]}</span>${esc(label || LABEL[s])}</span>` : "";
+
+async function api(path, opts = {}) {
+  if (demo) {  // Demo Mode: recorded responses (docs/demo/snapshot.json, scripts/build_demo.py), read-only
+    if (opts.method && opts.method !== "GET") throw new Error("needs a live SCO instance");
+    const st = snapshot.states, v = st[demoState]?.[path] ?? st.calm[path];
+    if (v === undefined) throw new Error(`${path}: HTTP 404 (not in the demo snapshot)`);
+    return structuredClone(v);
+  }
+  const r = await fetch(path, {...opts, headers: {"Authorization": auth, "Accept": "application/json"}});
+  if (r.status === 401) { const e = new Error("unauthorized"); e.status = 401; throw e; }
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+  return r.json();
+}
+
+// thresholds: watching/warning; higher-is-better when warning < watching
+function kpiStatus(v, def) {
+  const w = def.watchingThreshold, x = def.warningThreshold;
+  if (w == null || x == null) return null;
+  if (x < w) return v >= w ? "good" : v >= x ? "warning" : "critical";
+  return v <= w ? "good" : v <= x ? "warning" : "critical";
+}
+
+// tooltip
+const tip = $("tip");
+function showTip(html, x, y) { tip.innerHTML = html; tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(x + 12, innerWidth - r.width - 8) + "px"; tip.style.top = Math.max(8, y - r.height - 10) + "px"; }
+function hideTip() { tip.style.display = "none"; }
+function bindTip(el, html) {
+  el.addEventListener("pointermove", e => showTip(html, e.clientX, e.clientY));
+  el.addEventListener("pointerleave", hideTip);
+  el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); showTip(html, r.left + r.width / 2, r.top); });
+  el.addEventListener("blur", hideTip);
+}
+
+function tile(label, value, detail, status, statusLabel) {
+  return `<div class="card tile"><div class="label">${esc(label)}</div><div class="value">${value}</div>
+    <div class="detail">${detail}</div>${statusHtml(status, statusLabel)}</div>`;
+}
+
+function renderTiles(k, defs, hum) {
+  const pct = (v) => v.details ? 100 * v.details.rawValue / v.details.baseValue : v.value;
+  const otd = k.SupplierOnTimeDelivery[0], req = k.SupplierOnTimeVsRequested[0], exp = k.ExpiringInventoryShare[0];
+  const late = k.LateSalesOrders[0], rev = k.RevenueByProduct[0];
+  const humLevel = {normal: "good", high: "warning", critical: "critical"}[hum.level];
+  $("tiles").innerHTML =
+    tile("Supplier on-time vs committed", fmt(pct(otd), 1) + "%", `${fmt(otd.details.rawValue)} of ${fmt(otd.details.baseValue)} delivered shipments`, kpiStatus(pct(otd), defs.SupplierOnTimeDelivery)) +
+    tile("Supplier on-time vs requested", fmt(pct(req), 1) + "%", `${fmt(req.details.rawValue)} of ${fmt(req.details.baseValue)} delivered shipments`, kpiStatus(pct(req), defs.SupplierOnTimeVsRequested)) +
+    tile("Late open sales orders", fmt(late.value), "past committed ship date, units unshipped", kpiStatus(late.value, defs.LateSalesOrders)) +
+    tile("Inventory expired or too close to ship", fmt(pct(exp), 1) + "%", `${fmt(exp.details.rawValue)} of ${fmt(exp.details.baseValue)} units`, kpiStatus(pct(exp), defs.ExpiringInventoryShare)) +
+    tile("High-humidity hours, next 48 h", fmt(k.WarehouseHumidityRisk[0].value), `peak ${fmt(hum.peak?.relativeHumidity ?? 0, 1)}% RH ${hum.peak ? "in " + hum.peak.inHours + " h" : ""}`, humLevel, "Humidity " + hum.level);
+  // revenue is shown in its own panel; total in its subtitle
+  $("revenue").previousElementSibling.textContent = `Sales order line value, all orders in the dataset. Total $${fmt(rev.value)}.`;
+}
+
+function renderHumidity(h) {
+  const th = h.thresholds, lvl = {normal: "good", high: "warning", critical: "critical"}[h.level];
+  $("humSub").textContent = `Outdoor relative humidity, observed now and forecast for ${h.horizonHours} h (UTC ${h.nowUtc}). Source: ${h.current?.source ?? "n/a"} feed. Cookies, candy and chocolate are moisture-sensitive.`;
+  const atRisk = h.atRisk.reduce((s, r) => s + r.onHand, 0);
+  $("humHead").innerHTML = `
+    <div><div class="lbl">Now</div><div class="big">${h.current ? fmt(h.current.relativeHumidity, 1) + "%" : "–"}</div></div>
+    <div><div class="lbl">48 h peak</div><div class="big">${h.peak ? fmt(h.peak.relativeHumidity, 1) + "%" : "–"}</div>
+      <div class="lbl">${h.peak ? "in " + h.peak.inHours + " h · " + esc(h.peak.validAt.slice(5, 16)) + " UTC" : ""}</div></div>
+    <div><div class="lbl">Sensitive stock on site</div><div class="big">${fmt(atRisk)}</div><div class="lbl">units, ${h.atRisk.length} components</div></div>
+    <div>${statusHtml(lvl, "Level: " + h.level)}</div>`;
+  const i = h.openIssue;
+  $("humIssue").innerHTML = i
+    ? `<b>Open SCO issue ${esc(i.uid)}</b> · severity ${i.severity}, urgency ${i.urgency} · ${esc(i.description)}`
+    : `No open humidity issue in SCO.`;
+  drawHumChart(h);
+}
+
+function drawHumChart(h) {
+  const box = $("humChart"), W = Math.max(320, box.clientWidth), H = 190, m = {l: 36, r: 76, t: 10, b: 24};
+  const pts = [];
+  if (h.current) pts.push({t: 0, rh: h.current.relativeHumidity, at: h.current.validAt, kind: "observed"});
+  const now = Date.parse(h.nowUtc.replace(" ", "T") + "Z");
+  for (const f of h.forecast) pts.push({t: (Date.parse(f.validAt.replace(" ", "T") + "Z") - now) / 3.6e6, rh: f.relativeHumidity, temp: f.temperature, at: f.validAt, kind: "forecast"});
+  const tMax = h.horizonHours, x = t => m.l + (W - m.l - m.r) * Math.max(0, t) / tMax, y = v => m.t + (H - m.t - m.b) * (1 - v / 100);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  for (const g of [0, 25, 50, 75, 100]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--${g ? "grid" : "axis"})"/><text x="${m.l - 6}" y="${y(g) + 4}" text-anchor="end">${g}%</text>`;
+  for (let t = 0; t <= tMax; t += 12) s += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t ? "+" + t + " h" : "now"}</text>`;
+  for (const [k, v] of [["critical", th(h).critical], ["high", th(h).high]]) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${k === "critical" ? "critical" : "warning"})" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="${W - m.r + 6}" y="${y(v) + 4}" style="fill:var(--text-primary)">${k} ${v}%</text>`;
+  }
+  const d = pts.filter(p => p.t <= tMax + 0.01).map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.rh).toFixed(1)}`).join("");
+  s += `<path d="${d}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>`;
+  if (h.current) s += `<circle cx="${x(0)}" cy="${y(h.current.relativeHumidity)}" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/>`;
+  if (h.peak) s += `<circle cx="${x(h.peak.inHours)}" cy="${y(h.peak.relativeHumidity)}" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/>
+     <text x="${x(h.peak.inHours)}" y="${y(h.peak.relativeHumidity) - 8}" text-anchor="middle" style="fill:var(--text-primary)">peak ${fmt(h.peak.relativeHumidity, 1)}%</text>`;
+  s += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" visibility="hidden"/><circle id="xhd" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`;
+  s += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" id="hit"/></svg>`;
+  box.innerHTML = s;
+  box.setAttribute("aria-label", `Relative humidity now ${h.current?.relativeHumidity ?? "unknown"}%, 48 hour forecast peak ${h.peak?.relativeHumidity ?? "unknown"}% in ${h.peak?.inHours ?? "?"} hours; high threshold ${th(h).high}%, critical ${th(h).critical}%.`);
+  const hit = box.querySelector("#hit"), xh = box.querySelector("#xh"), xd = box.querySelector("#xhd");
+  hit.addEventListener("pointermove", e => {
+    const r = hit.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * tMax;
+    const p = pts.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a);
+    xh.setAttribute("x1", x(p.t)); xh.setAttribute("x2", x(p.t)); xh.setAttribute("visibility", "visible");
+    xd.setAttribute("cx", x(p.t)); xd.setAttribute("cy", y(p.rh)); xd.setAttribute("visibility", "visible");
+    showTip(`<b>${esc(p.at.slice(0, 16))} UTC</b> (${p.kind})<br>RH ${fmt(p.rh, 1)}%${p.temp != null ? ` · ${fmt(p.temp, 1)} °C` : ""}`, e.clientX, e.clientY);
+  });
+  hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); xd.setAttribute("visibility", "hidden"); hideTip(); });
+}
+const th = (h) => h.thresholds;
+
+function barRows(el, items, {max, target, figure, tipHtml, cls = ""}) {
+  el.innerHTML = "";
+  for (const it of items) {
+    const row = document.createElement("div");
+    row.className = "row " + cls; row.tabIndex = 0;
+    row.setAttribute("aria-label", it.aria);
+    row.innerHTML = `<span class="name">${esc(it.label)}</span>
+      <span class="track"><span class="bar" style="width:${(100 * it.value / max).toFixed(2)}%"></span>${target != null ? `<span class="target" style="left:calc(${target}% - 1px)"></span>` : ""}</span>
+      <span class="fig">${figure(it)}</span>`;
+    bindTip(row, tipHtml(it));
+    el.appendChild(row);
+  }
+}
+
+function renderSuppliers(otd, req) {
+  const reqBy = Object.fromEntries(req.map(v => [v.label, v]));
+  const items = otd.map(v => {
+    const p = 100 * v.details.rawValue / v.details.baseValue, r = reqBy[v.label], q = r ? 100 * r.details.rawValue / r.details.baseValue : null;
+    return {label: v.label, value: p, q, d: v.details, aria: `${v.label}: ${p.toFixed(1)}% on time vs committed, ${q?.toFixed(1)}% vs requested`};
+  }).sort((a, b) => a.value - b.value);
+  const el = $("suppliers");
+  el.style.setProperty("--x", 0);
+  barRows(el, items, {max: 100, target: 90,
+    figure: it => `${fmt(it.value, 1)}% <span style="color:var(--text-secondary)">/ ${it.q == null ? "–" : fmt(it.q, 0) + "%"}</span>`,
+    tipHtml: it => `<b>${esc(it.label)}</b><br>vs committed: ${fmt(it.value, 1)}% (${it.d.rawValue}/${it.d.baseValue})<br>vs requested: ${it.q == null ? "–" : fmt(it.q, 1) + "%"}`});
+  for (const r of el.children) r.style.gridTemplateColumns = "minmax(110px,1.3fr) minmax(60px,2fr) 92px";
+}
+
+function renderRanked(id, values, money) {
+  const items = values.map(v => ({label: v.label, value: v.value, aria: `${v.label}: ${money ? "$" + fmt(v.value) : fmt(v.value)}`})).sort((a, b) => b.value - a.value);
+  const max = Math.max(...items.map(i => i.value)) || 1;
+  barRows($(id), items, {max,
+    figure: it => money ? "$" + fmt(it.value / 1000, 1) + "k" : fmt(it.value),
+    tipHtml: it => `<b>${esc(it.label)}</b><br>${money ? "$" + fmt(it.value, 2) : fmt(it.value) + " late orders"}`});
+}
+
+const SEG = [["shippable", "Shippable", "--seq-dark"], ["tooSoon", "Expires within 21 days", "--seq-mid"], ["expired", "Expired", "--seq-light"]];
+function renderParts(parts) {
+  $("partsLegend").innerHTML = SEG.map(([, l, c]) => `<span><i style="background:var(${c})"></i>${l}</span>`).join("");
+  const risk = p => (p.belowMin ? 2 : 0) + (p.backlogCovered ? 0 : 1);
+  const rows = [...parts].sort((a, b) => risk(b) - risk(a) || (a.shippable / (a.lowerThreshold || 1)) - (b.shippable / (b.lowerThreshold || 1)));
+  const flag = p => [
+    p.belowMin ? statusHtml("critical", "Below min").replace('class="status', 'class="flag status') : "",
+    !p.backlogCovered ? statusHtml("serious", `Short ${fmt(p.backlogNeed - p.shippable)}`).replace('class="status', 'class="flag status') : "",
+    !p.belowMin && p.backlogCovered ? statusHtml("good", "OK").replace('class="status', 'class="flag status') : ""].join(" ");
+  let s = `<thead><tr><th>Part</th><th>Split of on-hand units</th><th class="num">On hand</th><th class="num">Shippable</th><th class="num">Min</th><th class="num">Backlog need</th><th>Next lot (FEFO)</th><th>Flags</th></tr></thead><tbody>`;
+  for (const p of rows) {
+    const tot = p.onHand || 1;
+    const seg = SEG.filter(([k]) => p[k] > 0).map(([k, l, c]) => `<span style="flex:${p[k] / tot};background:var(${c})"></span>`).join("");
+    s += `<tr tabindex="0" data-pid="${esc(p.productId)}"><td><b>${esc(p.productId)}</b> <span style="color:var(--text-secondary)">${esc(p.name)}</span></td>
+      <td><div class="seg">${seg}</div></td><td class="num">${fmt(p.onHand)}</td><td class="num">${fmt(p.shippable)}</td>
+      <td class="num">${p.lowerThreshold == null ? "–" : fmt(p.lowerThreshold)}</td><td class="num">${fmt(p.backlogNeed)}</td>
+      <td>${p.nextLot ? esc(p.nextLot.expirationDate.slice(0, 10)) + ` <span style="color:var(--text-secondary)">(${fmt(p.nextLot.quantity)})</span>` : "none"}</td>
+      <td>${flag(p)}</td></tr>`;
+  }
+  $("parts").innerHTML = s + "</tbody>";
+  for (const tr of $("parts").querySelectorAll("tbody tr")) {
+    const p = parts.find(q => q.productId === tr.dataset.pid);
+    bindTip(tr, `<b>${esc(p.productId)} ${esc(p.name)}</b> (${esc(p.category)})<br>shippable ${fmt(p.shippable)} · expires ≤21 d ${fmt(p.tooSoon)} · expired ${fmt(p.expired)}` +
+      (p.nextLot ? `<br>next lot ${esc(p.nextLot.lotNumber)}: ${fmt(p.nextLot.quantity)} units, ${fmt(p.nextLot.daysToExpiry, 0)} days left` : ""));
+  }
+}
+
+function renderPlan(plan) {
+  if (!plan) {
+    $("planSub").innerHTML = "No optimizer run stored yet. Run <code>python -m freshopt.opt plan --publish</code>.";
+    for (const id of ["planEval", "planCuts", "planNew"]) $(id).innerHTML = "";
+    $("evalSub").textContent = "";
+    return;
+  }
+  const s = plan.summary || {}, nm = s.names || {}, name = id => nm[id] ? `${id} ${nm[id]}` : id;
+  $("planSub").textContent = `Run ${plan.runId}, as of ${plan.asOf}, ${plan.status} in ${fmt(plan.solveSeconds, 1)} s (HiGHS MILP, ${plan.nScenarios} supplier-delay scenarios, ${plan.params?.horizon ?? "?"}-day horizon). ` +
+    `Cut ${fmt(s.poUnitsReduced)} of ${fmt(s.poUnitsDecidable)} reducible open-PO units ($${fmt(s.poValueReduced)}); ${s.newOrders} new orders ($${fmt(s.newValue)}).`;
+  const ev = s.evaluation;
+  if (!ev) {
+    $("planEval").innerHTML = "";
+    $("evalSub").textContent = "This run was not evaluated against the baseline (evaluate=0). Re-run the optimizer to see the comparison.";
+  } else {
+    const rows = [["Total cost, mean ($)", "total_cost", 0, -1], ["Total cost, worst 10 % ($)", "cvar90_total_cost", 0, -1],
+                  ["Waste (units)", "waste_units", 0, -1], ["On time (%)", "on_time_pct", 1, 1], ["Lost sales (units)", "lost_units", 0, -1]];
+    let t = `<thead><tr><th>Held-out scenarios</th><th class="num">Baseline</th><th class="num">FreshOpt</th><th class="num">Baseline*</th><th class="num">FreshOpt*</th></tr></thead><tbody>`;
+    for (const [label, k, d, dir] of rows) {
+      const cells = [ev.demandPlan, ev.orderIntake].flatMap(e => {
+        const b = e.baseline_phased[k], f = e.freshopt[k], better = dir * (f - b) > 0;
+        return [`<td class="num">${fmt(b, d)}</td>`, `<td class="num${better ? " better" : ""}">${fmt(f, d)}</td>`];
+      });
+      t += `<tr><td>${label}</td>${cells.join("")}</tr>`;
+    }
+    $("planEval").innerHTML = t + "</tbody>";
+    $("evalSub").textContent = "Same simulator for both. Baseline = reorder point with time-phased pipeline. Columns 1-2: demand as the SCO demand plan; * = demand at the recent order-intake rate. Supplier delays drawn from deliveries Dec 1-11, unseen by the optimizer.";
+  }
+  const cuts = {};
+  for (const a of plan.actions.filter(a => a.type === "reducePO")) {
+    const c = cuts[a.part] ||= {label: name(a.part), value: 0, lines: 0};
+    c.value += a.qty; c.lines += 1;
+  }
+  const items = Object.values(cuts).map(c => ({...c, aria: `${c.label}: cut ${c.value} units on ${c.lines} lines`})).sort((a, b) => b.value - a.value);
+  barRows($("planCuts"), items, {max: Math.max(1, ...items.map(i => i.value)),
+    figure: it => fmt(it.value), tipHtml: it => `<b>${esc(it.label)}</b><br>cut ${fmt(it.value)} units on ${it.lines} PO lines`});
+  const news = plan.actions.filter(a => a.type === "newPO").sort((a, b) => a.orderDate.localeCompare(b.orderDate) || a.part.localeCompare(b.part));
+  const today = statusHtml("warning", "today").replace('class="status', 'class="flag status');
+  $("planNew").innerHTML = `<thead><tr><th>Order</th><th>Part</th><th>Supplier</th><th class="num">Qty</th><th>Arrives</th></tr></thead><tbody>` +
+    news.map(a => `<tr><td>${esc(a.orderDate)}${a.orderDate <= plan.asOf ? " " + today : ""}</td>
+      <td title="${esc(name(a.part))}">${esc(a.part)}</td><td>${esc(nm[a.supplier] || a.supplier)}</td><td class="num">${fmt(a.qty)}</td><td>${esc(a.dueDate)}</td></tr>`).join("") + "</tbody>";
+}
+
+const KPIS = ["SupplierOnTimeDelivery", "SupplierOnTimeVsRequested", "LateSalesOrders", "ExpiringInventoryShare", "RevenueByProduct", "WarehouseHumidityRisk"];
+async function load() {
+  $("refresh").disabled = true;
+  try {
+    const kv = (n, dim) => api(`${KPI}/values/${n}${dim ? "?expandDimension=" + dim : ""}`).then(r => r.values);
+    const [vals, defs, otdS, reqS, lateC, revP, parts, hum] = await Promise.all([
+      Promise.all(KPIS.map(n => kv(n))), Promise.all(KPIS.map(n => api(`${KPI}/definitions/${n}`))),
+      kv("SupplierOnTimeDelivery", "supplier"), kv("SupplierOnTimeVsRequested", "supplier"),
+      kv("LateSalesOrders", "customer"), kv("RevenueByProduct", "product"),
+      api(`${FO}/inventory/parts`), api(`${FO}/humidity/status`)]);
+    const plan = await api(`${FO}/plans/latest`).catch(e => { if (String(e.message).includes("404")) return null; throw e; });
+    const k = Object.fromEntries(KPIS.map((n, i) => [n, vals[i]])), d = Object.fromEntries(KPIS.map((n, i) => [n, defs[i]]));
+    $("asOf").textContent = `as of ${parts.asOf} (dataset snapshot)`;
+    renderTiles(k, d, hum); renderHumidity(hum); renderSuppliers(otdS, reqS);
+    renderParts(parts.parts); renderRanked("revenue", revP, true); renderRanked("late", lateC, false);
+    renderPlan(plan);
+    window._hum = hum;
+    $("updated").textContent = demo ? "recorded " + snapshot.recordedAt : "updated " + new Date().toLocaleTimeString();
+  } catch (e) {
+    if (e.status === 401) return signOut("Session rejected, sign in again.");
+    $("updated").textContent = "load failed: " + e.message;
+  } finally { $("refresh").disabled = false; }
+}
+function signOut(msg) { auth = null; demo = false; setMode(); $("app").hidden = true; $("entry").hidden = false; $("loginErr").textContent = msg || ""; }
+const POLL_TITLE = $("poll").title, RUN_TITLE = $("runOpt").title;
+function setMode() {
+  $("demoNote").hidden = !demo;
+  if (demo) $("demoText").textContent = `Demo mode: read-only replay of real API responses recorded ${snapshot.recordedAt} from ${snapshot.source}. ` +
+    `Values are not live. "Replay storm" switches to the recorded storm state; the optimizer runs only on your own SCO instance.`;
+  $("poll").textContent = !demo ? "Poll weather" : demoState === "storm" ? "Back to calm" : "Replay storm";
+  $("poll").title = demo ? "Switch between the two recorded states: calm weather, and a storm front 6 h out after one poll (with the SCO Issue it opened)" : POLL_TITLE;
+  $("runOpt").disabled = demo;
+  $("runOpt").title = demo ? "Runs only on a live SCO instance (MILP solved in IRIS)" : RUN_TITLE;
+  $("runMsg").textContent = demo ? "live SCO only" : "";
+}
+function enterDemo() { demo = true; demoState = "calm"; setMode(); $("entry").hidden = true; $("app").hidden = false; load(); }
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  auth = "Basic " + btoa(unescape(encodeURIComponent($("u").value + ":" + $("p").value)));
+  $("p").value = "";
+  try { await api(`${FO}/health`); $("entry").hidden = true; $("app").hidden = false; load(); }
+  catch (err) { signOut(err.status === 401 ? "User or password not accepted." : "Server not reachable: " + err.message); }
+});
+$("refresh").addEventListener("click", load);
+$("demoStart").addEventListener("click", enterDemo);
+$("demoExit").addEventListener("click", () => signOut());
+$("poll").addEventListener("click", async () => {
+  if (demo) { demoState = demoState === "storm" ? "calm" : "storm"; setMode(); return load(); }
+  $("poll").disabled = true;
+  try { await api(`${FO}/humidity/poll`, {method: "POST"}); await load(); }
+  catch (e) { $("updated").textContent = "poll failed: " + e.message; }
+  finally { $("poll").disabled = false; }
+});
+$("runOpt").addEventListener("click", async () => {
+  $("runOpt").disabled = true; $("runMsg").textContent = "solving in IRIS (≈10-20 s)…";
+  try {
+    const r = await fetch(`${FO}/plans/run?scenarios=12&evaluate=100`, {method: "POST", headers: {"Authorization": auth, "Accept": "application/json"}});
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`);
+    $("runMsg").textContent = `stored ${body.runId}`;
+    await load();
+  } catch (e) { $("runMsg").textContent = "run failed: " + e.message; }
+  finally { $("runOpt").disabled = false; }
+});
+addEventListener("resize", () => { if (window._hum) drawHumChart(window._hum); });
+// Entry: "Explore demo" if a recorded snapshot sits next to this page (GitHub Pages build), sign-in if a
+// FreshOpt server answers (401 without credentials), else instructions for connecting your own SCO.
+(async () => {
+  const [snap, live] = await Promise.all([
+    fetch("snapshot.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(`${FO}/health`, {headers: {"Accept": "application/json"}}).then(r => r.status === 401 || r.ok).catch(() => false)]);
+  snapshot = snap?.states?.calm ? snap : null;
+  $("demoCard").hidden = !snapshot; $("login").hidden = !live; $("noServer").hidden = live;
+  if (snapshot) $("demoWhen").textContent = snapshot.recordedAt;
+  signOut();
+  if (snapshot && new URLSearchParams(location.search).has("demo")) enterDemo();
+})();
+</script>
+</body>
+</html>

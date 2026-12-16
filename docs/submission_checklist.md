@@ -51,6 +51,7 @@ Deadlines (11:59 PM ET):
 | IPM | IPM 0.10.11 installed from the community registry; `zpm "enable -map -repos -ns SC"`; `zpm "load"` of the clone: all phases SUCCESS; health ok; 42 tests still pass |
 | Bug found and fixed | Concurrent polls could open duplicate Humidity issues. Now serialised; regression test added. |
 | Fixes 2026-12-16 (user's instance, not a fresh clone) | A manual poll (`POST /humidity/poll`, dashboard *Poll weather*) now refreshes the `FreshOptWeather` cube, so the humidity KPI updates at once; cube builds serialised. `/health` reported version 0.1.0, now 0.4.0 = `module.xml`. Two regression tests added (both failed before the fix); `pytest -q tests`: 44 passed. |
+| Demo Mode 2026-12-16 | Dashboard entry screen: *Explore the demo* (GitHub Pages, `docs/demo/`, read-only replay of API responses recorded from the local install by `scripts/build_demo.py`, no credentials) or *Connect to SCO* (sign-in, unchanged live mode). Verified: demo renders the recorded values and the recorded storm state; on SCO only sign-in is offered and live mode works; `pytest -q tests`: 48 passed. GitHub Pages must be enabled (Settings → Pages → main, `/docs`). |
 
 ## Manual steps (yours)
 

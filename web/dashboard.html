@@ -83,11 +83,22 @@ td.num, th.num { text-align: right; }
 #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
   border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,.15); border-radius: 6px; padding: 6px 8px;
   font-size: 12px; display: none; max-width: 260px; }
-#login { max-width: 360px; margin: 10vh auto; }
+#entry { max-width: 760px; margin: 8vh auto; }
+#entry .brand { font-size: 28px; margin: 0 0 4px; }
+#entry > .sub { margin-bottom: 20px; }
+.entry-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.entry-grid > .card { flex: 1 1 300px; max-width: 372px; display: flex; flex-direction: column; }
+.entry-grid .sub { flex: 1; }
+.entry-grid button { margin-top: 14px; width: 100%; padding: 7px; }
+.entry-grid code { font-size: 12px; overflow-wrap: anywhere; }
+.viz-root [hidden] { display: none !important; }
 #login label { display: block; font-size: 12px; color: var(--text-secondary); margin: 10px 0 4px; }
 #login input { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px;
   background: var(--surface-1); color: var(--text-primary); }
-#login button { margin-top: 14px; width: 100%; padding: 7px; }
+.demo-note { display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--series-1);
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+.demo-note span { flex: 1; }
 .err { color: var(--critical); font-size: 12px; margin-top: 8px; }
 .foot { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
 .grid3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.25fr); gap: 20px; }
@@ -101,14 +112,29 @@ td.better { font-weight: 650; }
 </head>
 <body>
 <div class="viz-root">
+  <div id="entry" hidden>
+   <h1 class="brand">FreshOpt</h1>
+   <div class="sub">Risk-aware supply chain optimization for perishable products, on InterSystems Supply Chain Orchestrator (SCO).</div>
+   <div class="entry-grid">
+    <section class="card" id="demoCard" hidden>
+      <h2>Explore the demo</h2>
+      <div class="sub">A read-only replay of real API responses, recorded <span id="demoWhen"></span> from a local FreshOpt install on SCO. No credentials needed. Nothing is computed in the browser.</div>
+      <button id="demoStart" type="button">Launch demo</button>
+    </section>
+    <section class="card" id="noServer" hidden>
+      <h2>Connect to SCO</h2>
+      <div class="sub">Live mode runs on your own SCO instance: install FreshOpt with <code>./setup.sh</code> (<a href="https://github.com/jxliujessie/holiday-rush-supply-chain#install-from-a-clean-clone">README</a>), then open <code>http://localhost:52773/freshopt/</code> and sign in with your SCO user.</div>
+    </section>
   <form id="login" class="card" hidden>
-    <h2>FreshOpt dashboard</h2>
+    <h2>Connect to SCO</h2>
     <div class="sub">Sign in with your SCO user. The credentials stay in this tab's memory and are sent only to this server.</div>
     <label for="u">User</label><input id="u" autocomplete="username" required>
     <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
     <button type="submit">Sign in</button>
     <div class="err" id="loginErr"></div>
   </form>
+   </div>
+  </div>
 
   <main id="app" hidden>
     <header>
@@ -120,6 +146,7 @@ td.better { font-weight: 650; }
       <button id="refresh" type="button">Refresh</button>
     </header>
 
+    <div class="demo-note" id="demoNote" role="status" hidden><span id="demoText"></span><button id="demoExit" type="button">Exit demo</button></div>
     <section class="tiles" id="tiles" aria-label="Key indicators"></section>
 
     <section class="grid2">
@@ -175,7 +202,7 @@ td.better { font-weight: 650; }
 <script>
 "use strict";
 const KPI = "/api/SC/scbi/v1/kpi", FO = "/api/freshopt/v1";
-let auth = null;
+let auth = null, snapshot = null, demo = false, demoState = "calm";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -184,6 +211,12 @@ const LABEL = {good: "On target", warning: "Watch", serious: "Serious", critical
 const statusHtml = (s, label) => s ? `<span class="status ${s}"><span class="dot" aria-hidden="true">${ICON[s]}</span>${esc(label || LABEL[s])}</span>` : "";
 
 async function api(path, opts = {}) {
+  if (demo) {  // Demo Mode: recorded responses (docs/demo/snapshot.json, scripts/build_demo.py), read-only
+    if (opts.method && opts.method !== "GET") throw new Error("needs a live SCO instance");
+    const st = snapshot.states, v = st[demoState]?.[path] ?? st.calm[path];
+    if (v === undefined) throw new Error(`${path}: HTTP 404 (not in the demo snapshot)`);
+    return structuredClone(v);
+  }
   const r = await fetch(path, {...opts, headers: {"Authorization": auth, "Accept": "application/json"}});
   if (r.status === 401) { const e = new Error("unauthorized"); e.status = 401; throw e; }
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
@@ -406,23 +439,38 @@ async function load() {
     renderParts(parts.parts); renderRanked("revenue", revP, true); renderRanked("late", lateC, false);
     renderPlan(plan);
     window._hum = hum;
-    $("updated").textContent = "updated " + new Date().toLocaleTimeString();
+    $("updated").textContent = demo ? "recorded " + snapshot.recordedAt : "updated " + new Date().toLocaleTimeString();
   } catch (e) {
     if (e.status === 401) return signOut("Session rejected, sign in again.");
     $("updated").textContent = "load failed: " + e.message;
   } finally { $("refresh").disabled = false; }
 }
-function signOut(msg) { auth = null; $("app").hidden = true; $("login").hidden = false; $("loginErr").textContent = msg || ""; }
+function signOut(msg) { auth = null; demo = false; setMode(); $("app").hidden = true; $("entry").hidden = false; $("loginErr").textContent = msg || ""; }
+const POLL_TITLE = $("poll").title, RUN_TITLE = $("runOpt").title;
+function setMode() {
+  $("demoNote").hidden = !demo;
+  if (demo) $("demoText").textContent = `Demo mode: read-only replay of real API responses recorded ${snapshot.recordedAt} from ${snapshot.source}. ` +
+    `Values are not live. "Replay storm" switches to the recorded storm state; the optimizer runs only on your own SCO instance.`;
+  $("poll").textContent = !demo ? "Poll weather" : demoState === "storm" ? "Back to calm" : "Replay storm";
+  $("poll").title = demo ? "Switch between the two recorded states: calm weather, and a storm front 6 h out after one poll (with the SCO Issue it opened)" : POLL_TITLE;
+  $("runOpt").disabled = demo;
+  $("runOpt").title = demo ? "Runs only on a live SCO instance (MILP solved in IRIS)" : RUN_TITLE;
+  $("runMsg").textContent = demo ? "live SCO only" : "";
+}
+function enterDemo() { demo = true; demoState = "calm"; setMode(); $("entry").hidden = true; $("app").hidden = false; load(); }
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault();
   auth = "Basic " + btoa(unescape(encodeURIComponent($("u").value + ":" + $("p").value)));
   $("p").value = "";
-  try { await api(`${FO}/health`); $("login").hidden = true; $("app").hidden = false; load(); }
+  try { await api(`${FO}/health`); $("entry").hidden = true; $("app").hidden = false; load(); }
   catch (err) { signOut(err.status === 401 ? "User or password not accepted." : "Server not reachable: " + err.message); }
 });
 $("refresh").addEventListener("click", load);
+$("demoStart").addEventListener("click", enterDemo);
+$("demoExit").addEventListener("click", () => signOut());
 $("poll").addEventListener("click", async () => {
+  if (demo) { demoState = demoState === "storm" ? "calm" : "storm"; setMode(); return load(); }
   $("poll").disabled = true;
   try { await api(`${FO}/humidity/poll`, {method: "POST"}); await load(); }
   catch (e) { $("updated").textContent = "poll failed: " + e.message; }
@@ -440,7 +488,18 @@ $("runOpt").addEventListener("click", async () => {
   finally { $("runOpt").disabled = false; }
 });
 addEventListener("resize", () => { if (window._hum) drawHumChart(window._hum); });
-signOut();
+// Entry: "Explore demo" if a recorded snapshot sits next to this page (GitHub Pages build), sign-in if a
+// FreshOpt server answers (401 without credentials), else instructions for connecting your own SCO.
+(async () => {
+  const [snap, live] = await Promise.all([
+    fetch("snapshot.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(`${FO}/health`, {headers: {"Accept": "application/json"}}).then(r => r.status === 401 || r.ok).catch(() => false)]);
+  snapshot = snap?.states?.calm ? snap : null;
+  $("demoCard").hidden = !snapshot; $("login").hidden = !live; $("noServer").hidden = live;
+  if (snapshot) $("demoWhen").textContent = snapshot.recordedAt;
+  signOut();
+  if (snapshot && new URLSearchParams(location.search).has("demo")) enterDemo();
+})();
 </script>
 </body>
 </html>

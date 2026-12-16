@@ -10,6 +10,8 @@ It runs on the SCO Community Edition image `intersystems/supplychainorchestrator
 - **Task 3:** a humidity feed. An IRIS Business Service in SCO's production reads an external weather source, feeds a KPI, and opens, escalates and closes SCO Issues.
 - **Task 4:** a one-screen warehouse dashboard.
 
+**Try the dashboard without installing:** [Demo Mode](https://jxliujessie.github.io/holiday-rush-supply-chain/demo/) (GitHub Pages, no credentials). It replays real API responses recorded from a local install, read-only: nothing is computed in the browser, and "Replay storm" switches to the recorded Task 3 storm state. The live app, with the optimizer and the weather poll, runs on your own SCO instance (install below); its dashboard asks for your SCO user.
+
 On top of these, FreshOpt adds its own **risk-aware optimizer**: a two-stage stochastic MILP solved with HiGHS inside IRIS through Embedded Python. It says which open PO lines to cut and which orders to place, under lot expiry, the 21-day ship-life rule and supplier-delay scenarios learned from SCO's delivery history. On held-out supplier delays it is about $340-400k cheaper per 35 days than a reorder-point policy, and ships at least 99.6 % on time.
 
 `git clone` + `./setup.sh` does the whole install: SCO, data, code, KPIs and a first plan.
@@ -115,7 +117,7 @@ Manual steps: none.
 ## Verify
 
 ```bash
-.venv/bin/python -m pytest -q tests     # 44 tests
+.venv/bin/python -m pytest -q tests     # 48 tests
 scripts/check_environment.sh
 ```
 
@@ -297,11 +299,11 @@ The dashboard is an IRIS-served HTML page, not Power BI or Tableau.
 | `docker-compose.yml`, `weather-mock/` | Open-Meteo-compatible weather mock (scenarios: calm, dry, storm-incoming, storm-now) |
 | `src/cls/FreshOpt/` | ObjectScript: REST API (`API.Dispatch`), lot logic (`Inventory.Lots`), weather ingest and issues (`Weather.*`), cubes (`Cube.*`), plan storage (`Plan.*`), Embedded Python runner (`Opt.Runner`), dashboard serving (`UI.Static`), setup procedures (`Setup`) |
 | `src/python/freshopt/` | SCO client, loader, reconciliation, class deploy, KPI sync; `opt/`: optimizer inputs, MILP, simulator, CLI |
-| `web/` | Dashboard page |
+| `web/` | Dashboard page (live mode on SCO; Demo Mode when a recorded `snapshot.json` sits next to it) |
 | `kpi/` | KPI definitions (JSON) |
-| `scripts/` | Environment check, dataset audit, data dictionary, optimizer experiments, README screenshots |
-| `tests/` | Data invariants, optimizer tests, live SCO integration tests |
-| `docs/` | Optimizer model, demo guide, architecture, data dictionary and audit, SCO platform notes, contest requirements, Open Exchange listing, submission checklist |
+| `scripts/` | Environment check, dataset audit, data dictionary, optimizer experiments, README screenshots, Demo Mode build (`build_demo.py`) |
+| `tests/` | Data invariants, optimizer tests, Demo Mode checks, live SCO integration tests |
+| `docs/` | GitHub Pages site (`docs/demo/`: Demo Mode page + recorded snapshot), optimizer model, demo guide, architecture, data dictionary and audit, SCO platform notes, contest requirements, Open Exchange listing, submission checklist |
 | `outputs/` | Aggregate audit results, optimizer experiment results (row-level outputs are regenerated, not committed) |
 
 ## AI assistance
