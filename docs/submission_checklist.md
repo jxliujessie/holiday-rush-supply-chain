@@ -18,12 +18,12 @@ Deadlines (11:59 PM ET):
 | SCO CE image `intersystems/supplychainorchestrator-community:2026.1-1.7.3` | ✅ | `setup.sh` (`SCO_IMAGE=containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`) via the official CE compose |
 | Four tasks | ✅ | Task 1: KPIs `SupplierOnTimeDelivery` / `SupplierOnTimeVsRequested` on `SupplyShipmentCube`. Task 2: `/lots/next-expiring` with the 21-day guard. Task 3: Business Service + `WarehouseHumidityRisk` KPI + SCO Issues. Task 4: `/freshopt/` |
 | Reference date 2026-12-11 | ✅ | Default `asOf` of every API, KPI and the optimizer |
-| Open source on GitHub | ⏳ **you** | MIT `LICENSE`. Pushed to https://github.com/jxliujessie/holiday-rush-supply-chain on 2026-12-16 (still **private**: must be made public before the OEx submission) |
+| Open source on GitHub | ✅ | MIT `LICENSE`. Public at https://github.com/jxliujessie/holiday-rush-supply-chain since 2026-12-16; GitHub detects the MIT license |
 | Published on Open Exchange | ⏳ **you** | Draft fields in `docs/open_exchange_listing.md` |
 | English README with TL;DR, step-by-step install, how it works or video | ✅ | README: TL;DR, install, verify, try it, architecture, demo guide (`docs/demo.md`) |
 | Same README (TL;DR) on GitHub and Open Exchange | ⏳ **you** | Populate the OEx full description from GitHub. Re-sync after README edits. |
 | Bonus Table in README (Bonus Title / Proof / Added) | ✅ | 12 official rows in the official order. Claimed: Embedded Python, Docker Container Usage |
-| Clean clone in a fresh container; dataset fetched by the setup script; no CSVs committed | ✅ | Dataset pinned to `sc-developer-contest-setup@90f15b9`. Row-level outputs are git-ignored. History audited (see below). |
+| Clean clone in a fresh container; dataset fetched by the setup script; no dataset or row-level CSVs committed | ✅ | Dataset pinned to `sc-developer-contest-setup@90f15b9`. Row-level outputs are git-ignored; the 8 committed CSVs in `outputs/eda/` are aggregates (column profiles, weekly totals, per-supplier OTD, key and leakage checks; ≤ 170 rows each). History audited (see below). |
 | Platform requirements and sudo steps documented | ✅ | README "Requirements" (tested: macOS 15.1 / Apple M3 / Docker Desktop; Linux and WSL2 not tested). No sudo. |
 | At most 3 submissions per developer | n/a | One app |
 
@@ -61,7 +61,7 @@ Deadlines (11:59 PM ET):
    ```bash
    git push -u origin main
    ```
-3. **Make the repo public.** Open Exchange needs a public repo.
+3. ~~Make the repo public~~ done 2026-12-16.
 4. **Open Exchange:** New Application with the fields from `docs/open_exchange_listing.md`. Tick **Publish in Package manager**. Send for approval.
 5. After approval:
    - check https://pm.community.intersystems.com/packages/freshopt;
