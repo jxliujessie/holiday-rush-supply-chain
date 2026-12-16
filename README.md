@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo-wordmark.png" alt="FreshOpt logo" width="480"></p>
+
 # FreshOpt: Risk-Aware Supply Chain Optimization for SCO
 
 **TL;DR:** FreshOpt is a decision-support application for perishable supply chains built on InterSystems Supply Chain Orchestrator (SCO). It combines optimization, expiration-aware inventory allocation, supplier risk assessment, and humidity monitoring to support more reliable and sustainable fulfillment decisions during peak-demand periods.
