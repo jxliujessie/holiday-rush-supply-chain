@@ -306,7 +306,7 @@ The dashboard is an IRIS-served HTML page, not Power BI or Tableau.
 
 ## AI assistance
 
-FreshOpt was developed with an AI coding assistant (Anthropic's Claude, via Claude Code) for code, documentation and the demo video's narration and assembly. Every number in this README and the docs comes from runs on the SCO instance described here.
+AI tools were used to assist in the development of FreshOpt. All reported results are based on actual runs on the SCO instance described in this repository.
 
 ## License
 
