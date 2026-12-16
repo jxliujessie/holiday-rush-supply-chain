@@ -1,5 +1,7 @@
 # Demo guide: Sam's Monday morning with FreshOpt
 
+Video title: **FreshOpt — Holiday Rush Supply Chain Contest 2026**
+
 This guide is a walkthrough of about 5 minutes, and can also serve as the video script. It assumes `./setup.sh` has finished on a local machine. The credentials are the local CE defaults, `SuperUser` / `SYS`. Results come from the CrunchCo snapshot of 2026-12-11. Values that depend on time (humidity, plan ids) will differ.
 
 ## 1. Open the dashboard

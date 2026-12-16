@@ -5,17 +5,18 @@ These are the fields of the Open Exchange "New Application" form, per https://do
 | Field | Value |
 |---|---|
 | GitHub URL | https://github.com/jxliujessie/holiday-rush-supply-chain |
-| Application Name | FreshOpt - Holiday Rush Supply Chain |
+| Application Name | FreshOpt |
+| Title / headline (if the form or the description has one) | FreshOpt — Risk-Aware Supply Chain Optimization for Perishable Products |
 | Category | Solution |
 | InterSystems Technology | InterSystems IRIS, Supply Chain Orchestrator, Embedded Python, Docker, IPM |
 | Industries | Supply Chain |
 | Tags | supply chain, SCO, optimization, embedded python, docker, IPM, REST API, analytics, interoperability |
 | License URL | https://github.com/jxliujessie/holiday-rush-supply-chain/blob/main/LICENSE (MIT) |
-| Short description | Risk-aware perishable supply chain app for InterSystems SCO: supplier OTD KPI, next-expiring-lot API, humidity alerts as SCO Issues, warehouse dashboard, and a HiGHS MILP optimizer via Embedded Python. |
+| Short description | FreshOpt is a risk-aware supply chain optimization application built on InterSystems Supply Chain Orchestrator, designed to improve perishable inventory allocation, order fulfillment, supplier reliability assessment, and humidity risk monitoring. |
 | Full Description | Populate from GitHub (the README). The TL;DR must be identical on GitHub and Open Exchange (contest rule). |
 | Publish in Package Manager | Check it. `module.xml` is at the repo root. The package name `freshopt` was not in the registry's package list on 2026-12-13. |
 | Version | 0.4.0 (= `<Version>` in module.xml; bump it for each new release) |
-| YouTube URL | Add once the demo video exists (`docs/demo.md` is the script). |
+| YouTube URL | Add once the demo video exists (`docs/demo.md` is the script). Video title: "FreshOpt — Holiday Rush Supply Chain Contest 2026". |
 | Community Article | Add once published. |
 
 After the listing is approved:

@@ -1,7 +1,8 @@
-# FreshOpt - risk-aware perishable supply chain optimizer for SCO
+# FreshOpt: Risk-Aware Supply Chain Optimization for SCO
 
-**TL;DR**: FreshOpt is an app on InterSystems Supply Chain Orchestrator (Community Edition image
-`intersystems/supplychainorchestrator-community:2026.1-1.7.3`) for CrunchCo's warehouse manager, as of the dataset date 2026-12-11. It covers all four contest tasks:
+**TL;DR:** FreshOpt is a decision-support application for perishable supply chains built on InterSystems Supply Chain Orchestrator (SCO). It combines optimization, expiration-aware inventory allocation, supplier risk assessment, and humidity monitoring to support more reliable and sustainable fulfillment decisions during peak-demand periods.
+
+It runs on the SCO Community Edition image `intersystems/supplychainorchestrator-community:2026.1-1.7.3` for CrunchCo's warehouse manager, as of the dataset date 2026-12-11, and covers all four contest tasks:
 - **Task 1:** supplier on-time-delivery Business KPIs on SCO's SupplyShipmentCube.
 - **Task 2:** a REST API that returns the next lot to pack, skipping expired lots and lots expiring within 3 weeks.
 - **Task 3:** a humidity feed. An IRIS Business Service in SCO's production reads an external weather source, feeds a KPI, and opens, escalates and closes SCO Issues.

@@ -18,7 +18,7 @@ Deadlines (11:59 PM ET):
 | SCO CE image `intersystems/supplychainorchestrator-community:2026.1-1.7.3` | ✅ | `setup.sh` (`SCO_IMAGE=containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`) via the official CE compose |
 | Four tasks | ✅ | Task 1: KPIs `SupplierOnTimeDelivery` / `SupplierOnTimeVsRequested` on `SupplyShipmentCube`. Task 2: `/lots/next-expiring` with the 21-day guard. Task 3: Business Service + `WarehouseHumidityRisk` KPI + SCO Issues. Task 4: `/freshopt/` |
 | Reference date 2026-12-11 | ✅ | Default `asOf` of every API, KPI and the optimizer |
-| Open source on GitHub | ⏳ **you** | MIT `LICENSE` added. The repo is not created or pushed yet; see "Manual steps" |
+| Open source on GitHub | ⏳ **you** | MIT `LICENSE`. Pushed to https://github.com/jxliujessie/holiday-rush-supply-chain on 2026-12-16 (still **private**: must be made public before the OEx submission) |
 | Published on Open Exchange | ⏳ **you** | Draft fields in `docs/open_exchange_listing.md` |
 | English README with TL;DR, step-by-step install, how it works or video | ✅ | README: TL;DR, install, verify, try it, architecture, demo guide (`docs/demo.md`) |
 | Same README (TL;DR) on GitHub and Open Exchange | ⏳ **you** | Populate the OEx full description from GitHub. Re-sync after README edits. |
@@ -53,8 +53,8 @@ Deadlines (11:59 PM ET):
 
 ## Manual steps (yours)
 
-1. **Create the GitHub repo** `jxliujessie/holiday-rush-supply-chain`, empty, **private** until you approve going public.
-2. **Push:**
+1. ~~Create the GitHub repo~~ done (private).
+2. ~~Push~~ done 2026-12-16:
    ```bash
    git remote add origin https://github.com/jxliujessie/holiday-rush-supply-chain.git
    ```
