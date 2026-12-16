@@ -117,7 +117,7 @@ Manual steps: none.
 ## Verify
 
 ```bash
-.venv/bin/python -m pytest -q tests     # 48 tests
+.venv/bin/python -m pytest -q tests     # 49 tests
 scripts/check_environment.sh
 ```
 

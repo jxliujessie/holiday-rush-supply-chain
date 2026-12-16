@@ -375,7 +375,7 @@ function renderParts(parts) {
   for (const tr of $("parts").querySelectorAll("tbody tr")) {
     const p = parts.find(q => q.productId === tr.dataset.pid);
     bindTip(tr, `<b>${esc(p.productId)} ${esc(p.name)}</b> (${esc(p.category)})<br>shippable ${fmt(p.shippable)} · expires ≤21 d ${fmt(p.tooSoon)} · expired ${fmt(p.expired)}` +
-      (p.nextLot ? `<br>next lot ${esc(p.nextLot.lotNumber)}: ${fmt(p.nextLot.quantity)} units, ${fmt(p.nextLot.daysToExpiry, 0)} days left` : ""));
+      (p.nextLot ? `<br>next lot${p.nextLot.lotNumber ? " " + esc(p.nextLot.lotNumber) : ""}: ${fmt(p.nextLot.quantity)} units, ${fmt(p.nextLot.daysToExpiry, 0)} days left` : ""));
   }
 }
 

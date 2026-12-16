@@ -41,3 +41,14 @@ def test_snapshot_holds_no_credentials():
     for secret in ("SuperUser:SYS", "U3VwZXJVc2VyOlNZUw", '"SYS"', "password", "Authorization"):
         assert secret.lower() not in text.lower()
     assert not re.search(r"/Users/|/home/", text)
+
+
+def test_snapshot_holds_no_raw_dataset_identifiers():
+    """Only aggregates and FreshOpt results: lot / PO / PO-line ids and open PO quantities are removed."""
+    text = json.dumps(SNAP)
+    assert not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", text)
+    for st in SNAP["states"].values():
+        for path, (key, sub, fields) in B.REDACT.items():
+            for item in (st.get(path) or {}).get(key, []):
+                obj = (item.get(sub) if sub else item) or {}
+                assert not set(fields) & set(obj), (path, obj)

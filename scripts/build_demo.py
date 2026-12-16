@@ -11,8 +11,10 @@
 2. Copies web/dashboard.html to docs/demo/index.html unchanged. The page finds snapshot.json next to it
    and offers "Explore demo"; on a FreshOpt server there is no snapshot.json, so it offers sign-in only.
 
-Nothing in the snapshot is computed or edited here: values are the API responses, byte for byte parsed
-as JSON. Credentials are read from IRIS_USER / IRIS_PASSWORD (default: the local CE SuperUser / SYS)
+Nothing in the snapshot is computed or edited here: values are the API responses parsed as JSON. The only
+change is that raw dataset identifiers the page does not display are removed (REDACT below: lot uids and
+lot numbers, purchase-order and PO-line uids, open PO quantities), so the published file holds aggregates
+and FreshOpt's results, not row-level excerpts of the CrunchCo dataset (which setup.sh fetches; see README). Credentials are read from IRIS_USER / IRIS_PASSWORD (default: the local CE SuperUser / SYS)
 and are never written to the snapshot; the script refuses to write one that contains them.
 """
 from __future__ import annotations
@@ -40,6 +42,23 @@ PAGE_PATHS = ([f"{FO}/health"] + [f"{KPI}/values/{k}" for k in KPIS] + [f"{KPI}/
               + [f"{KPI}/values/{k}?expandDimension={d}" for k, d in DIMS]
               + [f"{FO}/inventory/parts", f"{FO}/humidity/status", f"{FO}/plans/latest"])
 STORM_PATHS = [f"{KPI}/values/WarehouseHumidityRisk", f"{FO}/humidity/status"]
+NOTE = ("Real API responses recorded from a local install by scripts/build_demo.py. Values unchanged; raw "
+        "dataset identifiers the page does not show (lot, purchase-order and PO-line ids, open PO quantities) "
+        "are removed. Read-only replay: nothing is computed in the browser, and the optimizer and weather "
+        "poll need a live SCO instance.")
+# raw dataset identifiers not shown by the page, removed before publishing: path -> list key -> fields
+REDACT = {f"{FO}/inventory/parts": ("parts", "nextLot", ["uid", "lotNumber"]),
+          f"{FO}/plans/latest": ("actions", None, ["po", "poLine", "openQty"])}
+
+
+def redact(states: dict) -> dict:
+    for resp in states.values():
+        for path, (key, sub, fields) in REDACT.items():
+            for item in (resp.get(path) or {}).get(key, []):
+                obj = item.get(sub) if sub else item
+                for f in fields:
+                    (obj or {}).pop(f, None)
+    return states
 
 
 class Client:
@@ -84,9 +103,8 @@ def record(c: Client, mock_url: str) -> dict:
     return {
         "recordedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "source": f"FreshOpt {health.get('version', '?')} on InterSystems Supply Chain Orchestrator CE, CrunchCo dataset",
-        "note": "Real API responses recorded from a local install by scripts/build_demo.py. Read-only replay: "
-                "nothing is computed in the browser, and the optimizer and weather poll need a live SCO instance.",
-        "states": {"calm": calm, "storm": storm},
+        "note": NOTE,
+        "states": redact({"calm": calm, "storm": storm}),
     }
 
 
@@ -95,9 +113,17 @@ def main(argv=None):
     ap.add_argument("--base", default=os.environ.get("SCO_WEB", "http://localhost:52773"))
     ap.add_argument("--mock", default="http://localhost:8089", help="weather mock (docker-compose service)")
     ap.add_argument("--no-record", action="store_true", help="only copy the page, keep the existing snapshot")
+    ap.add_argument("--redact-only", action="store_true", help="apply REDACT to the existing snapshot, no recording")
     a = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    if not a.no_record:
+    if a.redact_only:
+        p = OUT / "snapshot.json"
+        snap = json.loads(p.read_text(encoding="utf-8"))
+        snap["states"] = redact(snap["states"])
+        snap["note"] = NOTE
+        p.write_text(json.dumps(snap, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+        print("snapshot.json: redacted in place")
+    elif not a.no_record:
         c = Client(a.base)
         try:
             snap = record(c, a.mock)
